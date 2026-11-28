@@ -487,6 +487,142 @@
       transition: opacity 300ms var(--ease);
     }
 
+    /* Project journal: bullet-journal paper, washi tape, dog-ears, stamps, sticky notes */
+    .page-dots {
+      background-color: #FCF9F2;
+      background-image: radial-gradient(rgba(32, 40, 11, 0.1) 1px, transparent 1.5px);
+      background-size: 20px 20px;
+      background-position: 10px 10px;
+    }
+
+    /* Index dividers in soft paper tints; the open one turns into the page */
+    #project-tabs [role="tab"] {
+      background-color: #EFE4D0;
+    }
+
+    #project-tabs [role="tab"]:nth-child(4n + 2) {
+      background-color: #E4E9D9;
+    }
+
+    #project-tabs [role="tab"]:nth-child(4n + 3) {
+      background-color: #F2E2DA;
+    }
+
+    #project-tabs [role="tab"]:nth-child(4n + 4) {
+      background-color: #E6E3D3;
+    }
+
+    #project-tabs [role="tab"]:hover {
+      background-color: #F8F3EA;
+    }
+
+    .washi {
+      position: absolute;
+      width: 96px;
+      height: 28px;
+      background: rgba(222, 197, 158, 0.65);
+      clip-path: polygon(3% 0, 97% 0, 100% 25%, 97% 50%, 100% 75%, 97% 100%, 3% 100%, 0 75%, 3% 50%, 0 25%);
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .washi-sage {
+      background: rgba(106, 120, 77, 0.28);
+    }
+
+    .washi-blush {
+      background: rgba(196, 134, 109, 0.32);
+    }
+
+    /* Folded page corner: grows a little on hover to say "turn me" */
+    .dog-ear {
+      position: absolute;
+      bottom: 0;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      transition: scale 150ms var(--ease);
+    }
+
+    .dog-ear-right {
+      right: 0;
+      transform-origin: bottom right;
+      background: linear-gradient(315deg, #F4EFE6 0 50%, #E9E1D2 50%);
+    }
+
+    .dog-ear-left {
+      left: 0;
+      transform-origin: bottom left;
+      background: linear-gradient(45deg, #F4EFE6 0 50%, #E9E1D2 50%);
+    }
+
+    .page-face:hover .dog-ear {
+      scale: 1.35;
+    }
+
+    /* Rubber stamp with the project's status */
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border: 2px solid currentColor;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 2px #FCF9F2, inset 0 0 0 3px currentColor;
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      rotate: -8deg;
+      opacity: 0.85;
+    }
+
+    .sticky-note {
+      position: relative;
+      background: #F6EBD3;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(32, 40, 11, 0.08);
+      rotate: -1deg;
+    }
+
+    .ink-static path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+
+    /* Ribbon bookmark hanging out of the book; it sways when a page turns */
+    .ribbon {
+      position: absolute;
+      left: calc(50% + 28px);
+      bottom: -44px;
+      width: 16px;
+      height: 64px;
+      background: #C4866D;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      transform-origin: top center;
+    }
+
+    @keyframes sway {
+      0% {
+        rotate: 0deg;
+      }
+
+      35% {
+        rotate: 6deg;
+      }
+
+      70% {
+        rotate: -3deg;
+      }
+
+      100% {
+        rotate: 0deg;
+      }
+    }
+
+    .ribbon.sway {
+      animation: sway 700ms var(--ease);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -943,32 +1079,33 @@
     <div id="project-tabs" role="tablist" aria-label="Projects"
       class="relative flex gap-1 border-b border-pine-tree/15 pt-4 px-4 select-none overflow-x-auto">
       <button role="tab" onclick="selectProject('edushield')" id="tab-proj-edushield"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft active-tab">EduShield</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft active-tab">EduShield</button>
       <button role="tab" onclick="selectProject('postmortem')" id="tab-proj-postmortem"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">PostMortem-AI</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">PostMortem-AI</button>
       <button role="tab" onclick="selectProject('filmfare')" id="tab-proj-filmfare"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">FilmFare</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">FilmFare</button>
       <button role="tab" onclick="selectProject('stockai')" id="tab-proj-stockai"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Stock Analysis</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Stock Analysis</button>
       <button role="tab" onclick="selectProject('notebloom')" id="tab-proj-notebloom"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">NoteBloom</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">NoteBloom</button>
       <button role="tab" onclick="selectProject('sevasetu')" id="tab-proj-sevasetu"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">SevaSetu</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">SevaSetu</button>
       <button role="tab" onclick="selectProject('kitchenoptima')" id="tab-proj-kitchenoptima"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">KitchenOptima</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">KitchenOptima</button>
       <button role="tab" onclick="selectProject('auditplatform')" id="tab-proj-auditplatform"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Website Audit</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Website Audit</button>
       <button role="tab" onclick="selectProject('desktoppet')" id="tab-proj-desktoppet"
-        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Desktop Pet</button>
+        class="shrink-0 px-4 py-2 border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Desktop Pet</button>
     </div>
 
     <!-- DUAL PAGE BOOK (>= 768px) -->
     <div class="hidden md:block relative w-full h-[580px] perspective-1500 font-sans mt-2">
+      <span id="book-ribbon" class="ribbon" aria-hidden="true"></span>
       <div class="w-full h-full relative transform-style-3d flex">
 
-        <!-- Left page (static base: title page) -->
+        <!-- Left page (static base: cover page) -->
         <div
-          class="w-1/2 h-full bg-paper-bg rounded-l-xl shadow-lift p-8 flex flex-col justify-between select-text z-0 border border-pine-tree/10">
+          class="w-1/2 h-full page-dots rounded-l-xl shadow-lift p-8 flex flex-col justify-between select-text z-0 border border-pine-tree/10">
           <div id="left-base-content" class="space-y-6"></div>
           <div class="text-xs text-dingley select-none border-t border-pine-tree/10 pt-2 flex justify-between">
             <span>Index</span>
@@ -978,7 +1115,7 @@
 
         <!-- Right page (static base: last lessons page) -->
         <div
-          class="w-1/2 h-full bg-paper-bg rounded-r-xl shadow-lift p-8 flex flex-col justify-between select-text z-0 border border-pine-tree/10">
+          class="w-1/2 h-full page-dots rounded-r-xl shadow-lift p-8 flex flex-col justify-between select-text z-0 border border-pine-tree/10">
           <div id="right-base-content" class="space-y-6"></div>
           <div class="text-xs text-dingley tabular-nums select-none border-t border-pine-tree/10 pt-2 flex justify-between">
             <span>Page 36</span>
@@ -1002,22 +1139,27 @@
         </div>
 
       </div>
+
+      <!-- Washi tape holding the journal to the desk -->
+      <span class="washi washi-blush -top-3 -left-6 -rotate-12" aria-hidden="true"></span>
+      <span class="washi washi-sage -bottom-3 -left-6 rotate-12" aria-hidden="true"></span>
     </div>
 
     <!-- MOBILE NOTEBOOK (< 768px) -->
     <div class="md:hidden w-full space-y-4 font-sans">
       <p class="font-hand text-xl text-copper-ink text-center">swipe the pages to switch projects</p>
       <div id="mobile-journal" class="space-y-4">
-        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+        <div class="relative page-dots border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+          <span class="washi washi-blush -top-3 -left-3 -rotate-6" aria-hidden="true"></span>
           <div id="mobile-story"></div>
         </div>
-        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+        <div class="page-dots border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
           <div id="mobile-details"></div>
         </div>
-        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+        <div class="page-dots border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
           <div id="mobile-arch"></div>
         </div>
-        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+        <div class="page-dots border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
           <div id="mobile-lessons"></div>
         </div>
       </div>
@@ -1698,6 +1840,9 @@
     const techTag = (t) => `<span class="bg-paper-dark border border-pine-tree/10 px-2 py-0.5 rounded-md text-xs text-pine-tree">${t}</span>`;
     const roleTag = (r) => `<span class="bg-dingley/10 text-kombu-green px-2 py-0.5 rounded-md text-xs">${r}</span>`;
     const pageFooter = (left, right) => `<div class="text-xs text-dingley tabular-nums select-none border-t border-pine-tree/10 pt-2 flex justify-between"><span>${left}</span><span>${right}</span></div>`;
+    const projectStatus = (d) => d.featuresCount === 'In Progress'
+      ? '<span class="stamp text-copper-ink">In progress</span>'
+      : (d.demo !== '#' ? '<span class="stamp text-kombu-green">Live</span>' : '<span class="stamp text-dingley">Built</span>');
 
     function linkButtons(data) {
       const live = data.demo !== '#' ? `<a href="${data.demo}" target="_blank" rel="noopener" class="${primaryBtn}">Live site</a>` : '';
@@ -1706,15 +1851,22 @@
 
     // ── Generate the book spreads dynamically on load ──
     function initBook() {
-      // 1. Left base: title page
+      // 1. Left base: cover page
       document.getElementById('left-base-content').innerHTML = `
-        <div class="flex flex-col justify-center items-center h-full text-center gap-6 p-4">
+        <div class="relative flex flex-col justify-center items-center h-full text-center gap-5 p-4">
+          <img src="assets/redflower.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+            class="sticker absolute -top-4 -right-2 w-20 h-20 rotate-12">
           <span class="font-hand text-2xl text-copper-ink">Engineering journal</span>
           <h2 class="font-serif text-4xl font-medium tracking-tight text-pine-tree leading-tight">Samiksha Patil</h2>
-          <div class="w-16 h-px bg-pine-tree/20"></div>
+          <svg class="w-10 h-10 text-dingley/60" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 36 C 20 26, 20 18, 20 6" />
+            <path d="M20 24 C 13 22, 9 17, 9 12 C 15 13, 19 17, 20 24" />
+            <path d="M20 18 C 26 16, 30 11, 30 7 C 25 8, 21 12, 20 18" />
+          </svg>
           <p class="font-hand text-2xl text-kombu-green max-w-xs leading-relaxed">
             A developer's personal journal documenting projects, learning and technical growth
           </p>
+          <p class="font-hand text-xl text-dingley">vol. 1 · 2023–2026</p>
           <p class="text-xs text-dingley">FastAPI backend · Full stack · AI systems</p>
         </div>
       `;
@@ -1747,16 +1899,16 @@
       return `
         <div id="sheet-${index}" class="sheet absolute top-0 right-0 w-1/2 h-full transform-origin-left transform-style-3d select-text pointer-events-auto" style="z-index: ${45 - index};">
           <!-- FRONT SIDE -->
-          <div onclick="handlePageClick(event, 'next')" class="absolute inset-0 bg-paper-bg rounded-r-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden flex flex-col justify-between cursor-e-resize">
+          <div onclick="handlePageClick(event, 'next')" class="page-face absolute inset-0 page-dots rounded-r-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden overflow-hidden flex flex-col justify-between cursor-e-resize">
             <div class="curl curl-front"></div>
-            <span class="absolute right-3 bottom-3 text-sm text-dingley/60 select-none pointer-events-none" aria-hidden="true">→</span>
+            <span class="dog-ear dog-ear-right" aria-hidden="true"></span>
             ${frontHtml}
             ${pageFooter(frontLeft, frontRight)}
           </div>
           <!-- BACK SIDE -->
-          <div onclick="handlePageClick(event, 'prev')" class="absolute inset-0 bg-paper-bg rounded-l-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden rotateY-180 flex flex-col justify-between cursor-w-resize">
+          <div onclick="handlePageClick(event, 'prev')" class="page-face absolute inset-0 page-dots rounded-l-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden overflow-hidden rotateY-180 flex flex-col justify-between cursor-w-resize">
             <div class="curl curl-back"></div>
-            <span class="absolute left-3 bottom-3 text-sm text-dingley/60 select-none pointer-events-none" aria-hidden="true">←</span>
+            <span class="dog-ear dog-ear-left" aria-hidden="true"></span>
             ${backHtml}
             ${pageFooter(backLeft, backRight)}
           </div>
@@ -1793,9 +1945,12 @@
       const field = (label, text) => `<div class="space-y-1"><span class="${fieldCls}">${label}</span><p class="${bodyCls}">${text}</p></div>`;
       return `
         <div class="space-y-3">
-          <span class="${labelCls}">Project story</span>
-          <h3 class="font-serif text-3xl font-medium text-pine-tree leading-tight">${data.title}</h3>
-          <p class="text-sm text-dingley">${data.tagline}</p>
+          <div class="flex items-start justify-between gap-4">
+            <span class="${labelCls}">Project story</span>
+            ${projectStatus(data)}
+          </div>
+          <h3 class="font-serif text-3xl font-medium text-pine-tree leading-tight"><span class="ink ink-static">${data.title}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" /></svg></span></h3>
+          <p class="text-sm text-dingley pt-1">${data.tagline}</p>
           <div class="space-y-3 pt-2">
             ${field('Problem', data.problem)}
             ${field('Solution', data.solution)}
@@ -1840,9 +1995,10 @@
 
     // prevSpread: spread to return to; null hides the back button (mobile)
     function renderArchPage(data, prevSpread = null) {
+      const arrow = `<svg class="block w-4 h-4 mx-auto text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 C 6 6, 10 9, 8 13" /><path d="M5.5 10.5 L 8 13 L 10.5 10.5" /></svg>`;
       const flow = data.architecture.map((a, i) => `
-        <div class="w-full bg-paper-dark border border-pine-tree/10 rounded-lg py-1.5 px-3 text-center text-xs text-pine-tree">${a}</div>
-        ${i < data.architecture.length - 1 ? '<div class="text-center text-xs leading-4 text-dingley select-none" aria-hidden="true">↓</div>' : ''}
+        <div class="w-full bg-paper-bg border border-pine-tree/15 rounded-md shadow-paper py-1.5 px-3 text-center text-xs text-pine-tree">${a}</div>
+        ${i < data.architecture.length - 1 ? arrow : ''}
       `).join('');
       const back = prevSpread === null ? '' : `
         <div class="pt-3 border-t border-pine-tree/10 flex">
@@ -1864,7 +2020,11 @@
       return `
         <div class="space-y-4">
           <span class="${labelCls}">Lessons and challenges</span>
-          <ul class="space-y-3 pt-2">${data.lessons.map(bullet).join('')}</ul>
+          <div class="sticky-note mt-6 px-5 pt-7 pb-5">
+            <span class="washi washi-blush -top-3 left-1/2 -ml-12 -rotate-3" aria-hidden="true"></span>
+            <p class="font-hand text-xl text-copper-ink mb-2">note to self</p>
+            <ul class="space-y-3">${data.lessons.map(bullet).join('')}</ul>
+          </div>
         </div>
       `;
     }
@@ -1914,6 +2074,7 @@
     }
 
     // Toggle physical sheet rotation; animated turns get the page-curl shade
+    const bookRibbon = document.getElementById('book-ribbon');
     function flipSheet(index, flip, animate = true) {
       const sheet = document.getElementById(`sheet-${index}`);
       if (!sheet) return;
@@ -1921,6 +2082,9 @@
         sheet.classList.add('turning');
         clearTimeout(sheet.turnTimer);
         sheet.turnTimer = setTimeout(() => sheet.classList.remove('turning'), FLIP_MS);
+        bookRibbon.classList.remove('sway');
+        void bookRibbon.offsetWidth;
+        bookRibbon.classList.add('sway');
       }
       sheet.style.transform = flip ? 'rotateY(-180deg)' : 'rotateY(0deg)';
       sheet.style.zIndex = String(flip ? 30 + index : 45 - index);
@@ -2029,10 +2193,8 @@
       }
     }, { passive: true });
 
-    // Auto-init spreads on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      initBook();
-    });
+    // Build the journal now so the sticker handlers below also pick up its stickers
+    initBook();
   </script>
 
   <!-- OTHER INTERACTION HANDLERS -->
