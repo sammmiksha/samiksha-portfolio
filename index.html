@@ -314,7 +314,127 @@
       }
     }
 
-    /* Timeline: an ink line traces the pencil path as you scroll */
+    /* Timeline: vertical scroll slides the journey sideways while ink traces the pencil path */
+    .tl-stage {
+      display: flex;
+      flex-direction: column;
+      height: calc(100svh - 64px);
+      min-height: 560px;
+    }
+
+    #timeline.is-pinned .tl-stage {
+      position: sticky;
+      top: 64px;
+    }
+
+    .tl-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    #timeline.is-pinned .tl-viewport {
+      overflow: hidden;
+    }
+
+    .tl-track {
+      --line-y: 50%;
+      --card-w: 352px;
+      position: relative;
+      display: flex;
+      width: max-content;
+      height: 100%;
+      padding-inline: max(24px, calc((100vw - 1152px) / 2 + 24px));
+      will-change: transform;
+    }
+
+    .tl-item {
+      --wave: 10px;
+      position: relative;
+      flex: none;
+      width: 208px;
+      height: 100%;
+    }
+
+    .tl-item.up {
+      --wave: -10px;
+    }
+
+    .tl-item:last-child {
+      width: calc(var(--card-w) + 16px);
+    }
+
+    .tl-item .tl-dot {
+      position: absolute;
+      left: 15px;
+      top: calc(var(--line-y) + var(--wave) - 9px);
+    }
+
+    /* Pencil stem from the dot to its card */
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: 23px;
+      height: 22px;
+      border-left: 2px dashed rgba(106, 120, 77, 0.3);
+      top: calc(var(--line-y) + var(--wave) + 10px);
+    }
+
+    .tl-item.up::before {
+      top: calc(var(--line-y) + var(--wave) - 32px);
+    }
+
+    .tl-card {
+      position: absolute;
+      left: 0;
+      width: var(--card-w);
+    }
+
+    .tl-item.down .tl-card {
+      top: calc(var(--line-y) + var(--wave) + 32px);
+    }
+
+    .tl-item.up .tl-card {
+      bottom: calc(100% - var(--line-y) - var(--wave) + 32px);
+    }
+
+    /* Phones and laptop-height screens: every card hangs below a line set so the row sits centered */
+    @media (max-width: 767px),
+    (max-height: 940px) {
+      .tl-track {
+        --line-y: max(56px, calc(50% - 170px));
+      }
+
+      .tl-item,
+      .tl-item:last-child {
+        width: calc(var(--card-w) + 16px);
+      }
+
+      .tl-item.up::before {
+        top: calc(var(--line-y) + var(--wave) + 10px);
+      }
+
+      .tl-item.up .tl-card {
+        bottom: auto;
+        top: calc(var(--line-y) + var(--wave) + 32px);
+      }
+    }
+
+    @media (max-width: 767px) {
+      .tl-track {
+        --card-w: 280px;
+      }
+    }
+
+    /* The future card holds a list; give it room so it fits above the line */
+    @media (min-width: 768px) {
+      .tl-item:last-child {
+        --card-w: 416px;
+      }
+    }
+
     .tl-guide {
       fill: none;
       stroke: rgba(106, 120, 77, 0.3);
@@ -327,8 +447,6 @@
       stroke: #6A784D;
       stroke-width: 2.5;
       stroke-linecap: round;
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
     }
 
     .tl-dot {
@@ -365,12 +483,8 @@
       }
     }
 
-    /* Breathing room between timeline cards without breaking the path */
-    @media (min-width: 768px) {
-      .tl-row> :not(.tl-center) {
-        padding-top: 12px;
-        padding-bottom: 12px;
-      }
+    .tl-hint {
+      transition: opacity 300ms var(--ease);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -910,239 +1024,184 @@
     </div>
   </section>
 
-  <!-- TIMELINE SECTION -->
-  <section id="timeline" class="reveal max-w-5xl w-full mx-auto px-6 py-20 md:py-24 space-y-12">
+  <!-- TIMELINE SECTION: pinned while vertical scroll slides the track sideways (height set in JS) -->
+  <section id="timeline" class="relative w-full">
+    <div class="tl-stage">
 
-    <div class="text-center space-y-2 max-w-md mx-auto">
-      <span class="font-hand text-xl text-copper-ink">My journey</span>
-      <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Developer <span
-          class="ink">timeline<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
-            <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
-          </svg></span></h2>
-      <p class="text-sm text-kombu-green pt-2">A chronological log of my education, key milestones and engineering
-        growth</p>
-    </div>
-
-    <!-- Winding journey path; filled dots mark milestones already passed, copper ones are ongoing -->
-    <div id="timeline-path" class="relative pl-12 md:pl-0 space-y-6 md:space-y-0 select-text">
-      <!-- Mobile: pencil guide and the ink that traces it -->
-      <div class="md:hidden absolute left-[20px] top-0 bottom-0 border-l-2 border-dashed border-dingley/30" aria-hidden="true"></div>
-      <div id="tl-mobile-ink" class="md:hidden absolute left-[20px] top-0 bottom-0 w-0.5 bg-dingley origin-top"
-        style="transform: scaleY(0)" aria-hidden="true"></div>
-
-      <!-- Row 1: BSc IT & EduShield -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">2023–2026</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">BSc Information Technology</h3>
-            <p class="text-sm text-copper-ink">Mumbai University · CGPI 9.15</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Maintained strong academic performance throughout the degree program (semester 6 GPA: 9.8) while building foundations in software engineering, databases, networking and web development.</p>
-          </article>
+      <div class="reveal max-w-6xl w-full mx-auto px-6 pt-10 pb-2 flex items-end justify-between gap-6">
+        <div class="space-y-1">
+          <span class="font-hand text-xl text-copper-ink">My journey</span>
+          <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Developer <span
+              class="ink">timeline<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+              </svg></span></h2>
+          <p class="text-sm text-kombu-green pt-2">A chronological log of my education, key milestones and engineering
+            growth</p>
         </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <p class="tl-hint hidden sm:block font-hand text-xl text-copper-ink whitespace-nowrap pb-1">keep scrolling, time
+          slides sideways →</p>
+      </div>
+
+      <!-- Filled dots mark milestones already passed, copper ones are ongoing -->
+      <div id="tl-viewport" class="tl-viewport select-text">
+        <div id="tl-track" class="tl-track">
+          <svg id="tl-svg" class="absolute left-0 top-0 h-full pointer-events-none" aria-hidden="true">
+            <path id="tl-guide" class="tl-guide" />
+            <path id="tl-ink" class="tl-ink" />
           </svg>
-          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
-          <span class="tl-dot absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
-        </div>
-        <div class="flex md:justify-start md:pl-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">2025–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">EduShield</h3>
-            <p class="text-sm text-copper-ink">AI academic integrity platform</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Designed and developed a full-stack academic integrity platform enabling classroom management, assignment workflows, AWS S3 document storage, plagiarism detection and AI-generated content auditing.</p>
-          </article>
+
+          <div class="tl-item up">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">2023–2026</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">BSc Information Technology</h3>
+              <p class="text-sm text-copper-ink">Mumbai University · CGPI 9.15</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Maintained strong academic performance throughout the degree program (semester 6 GPA: 9.8) while building foundations in software engineering, databases, networking and web development.</p>
+            </article>
+          </div>
+
+          <div class="tl-item down">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">2025–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">EduShield</h3>
+              <p class="text-sm text-copper-ink">AI academic integrity platform</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Designed and developed a full-stack academic integrity platform enabling classroom management, assignment workflows, AWS S3 document storage, plagiarism detection and AI-generated content auditing.</p>
+            </article>
+          </div>
+
+          <div class="tl-item up">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">Apr–Jun 2026</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">CS50x: Introduction to Computer Science</h3>
+              <p class="text-sm text-copper-ink">Harvard University (online)</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Strengthened problem-solving skills through C, Python, SQL, algorithms, memory management and systems-level programming concepts.</p>
+            </article>
+          </div>
+
+          <div class="tl-item down">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">Apr 2026</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Hack@Skill Hackathon</h3>
+              <p class="text-sm text-copper-ink">Google Solution Challenge · Two-member team</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Collaborated under strict time constraints to rapidly prototype community support and volunteer coordination features.</p>
+            </article>
+          </div>
+
+          <div class="tl-item up">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">Apr 2026</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">SevaSetu</h3>
+              <p class="text-sm text-copper-ink">Community relief platform</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Built volunteer coordination workflows and Firebase-powered synchronization systems for resource allocation and crisis support routing.</p>
+            </article>
+          </div>
+
+          <div class="tl-item down">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">May 2026–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Stock Analysis</h3>
+              <p class="text-sm text-copper-ink">Market intelligence dashboard</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Developed a stock analysis platform integrating financial APIs, technical indicators, authentication workflows and interactive visualization dashboards.</p>
+            </article>
+          </div>
+
+          <div class="tl-item up">
+            <span class="tl-dot"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">May 2026–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">NoteBloom</h3>
+              <p class="text-sm text-copper-ink">Digital study journal</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Created a progressive web app (PWA) focused on note-taking, screenshot organization, local-first storage and customizable notebook experiences.</p>
+            </article>
+          </div>
+
+          <div class="tl-item down">
+            <span class="tl-dot tl-now"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">FilmFare</h3>
+              <p class="text-sm text-copper-ink">Retro digital photobooth</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Built a browser-based photobooth experience using React, Fabric.js, WebRTC and Canvas APIs featuring Polaroid, Digicam and Film Strip layouts, interactive stickers and high-resolution exports.</p>
+              <a href="https://sammmiksha.github.io/FlimFare/" target="_blank" rel="noopener"
+                class="inline-block mt-3 text-sm font-medium text-copper-ink hover:text-pine-tree transition-colors duration-150">Live site →</a>
+            </article>
+          </div>
+
+          <div class="tl-item up">
+            <span class="tl-dot tl-now"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">PostMortem-AI</h3>
+              <p class="text-sm text-copper-ink">Incident intelligence engine</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Building an AI-powered platform that transforms raw incident reports into structured postmortems, root cause analysis, timelines, impact assessments and operational recommendations.</p>
+            </article>
+          </div>
+
+          <div class="tl-item down">
+            <span class="tl-dot tl-now"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <img src="assets/coffee.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+                class="sticker absolute -top-4 -right-4 w-10 h-10 z-20">
+              <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">NLP engineering journey</h3>
+              <p class="text-sm text-copper-ink">Natural language processing and LLM systems</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Actively studying NLP pipelines, embeddings, tokenization, retrieval systems, prompt engineering and applied machine learning workflows.</p>
+            </article>
+          </div>
+
+          <div class="tl-item up">
+            <span class="tl-dot tl-now"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <img src="assets/discoball.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+                class="sticker absolute -top-6 -right-6 w-14 h-14 z-20">
+              <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Open source contributions</h3>
+              <p class="text-sm text-copper-ink">GitHub PRs and community development</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Contributing bug fixes, feature enhancements, issue resolutions, testing improvements and documentation updates across open-source repositories.</p>
+            </article>
+          </div>
+
+          <div class="tl-item down">
+            <span class="tl-dot tl-now"></span>
+            <article class="tl-card bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+              <p class="text-xs text-dingley tabular-nums">Present</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Google Machine Learning Crash Course</h3>
+              <p class="text-sm text-copper-ink">In progress · Google</p>
+              <p class="text-sm text-kombu-green leading-relaxed mt-2">Developing practical knowledge of regression models, neural networks, model evaluation, feature engineering and machine learning fundamentals.</p>
+            </article>
+          </div>
+
+          <div class="tl-item up">
+            <span class="tl-dot tl-future"></span>
+            <article class="tl-card bg-paper-bg border border-dashed border-dingley/40 p-5 rounded-xl">
+              <p class="text-xs text-dingley">Future</p>
+              <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">What's next</h3>
+              <p class="text-sm text-copper-ink">Upcoming engineering goals</p>
+              <ul class="text-sm text-kombu-green leading-relaxed mt-2 list-disc list-inside space-y-0.5">
+                <li>Advanced NLP and retrieval-augmented generation (RAG)</li>
+                <li>Distributed systems fundamentals</li>
+                <li>Production cloud architecture</li>
+                <li>MLOps and AI deployment workflows</li>
+                <li>Large-scale backend engineering</li>
+                <li>AI infrastructure and platform development</li>
+              </ul>
+            </article>
+          </div>
         </div>
       </div>
 
-      <!-- Row 2: CS50x & Hack@Skill -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">Apr–Jun 2026</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">CS50x: Introduction to Computer Science</h3>
-            <p class="text-sm text-copper-ink">Harvard University (online)</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Strengthened problem-solving skills through C, Python, SQL, algorithms, memory management and systems-level programming concepts.</p>
-          </article>
+      <!-- Travel progress -->
+      <div class="max-w-6xl w-full mx-auto px-6 pt-4 pb-8 flex items-center gap-4">
+        <div class="flex-1 h-0.5 rounded-full bg-pine-tree/10 overflow-hidden" aria-hidden="true">
+          <div id="tl-bar" class="h-full bg-pale-copper origin-left" style="transform: scaleX(0)"></div>
         </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-          </svg>
-          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
-          <span class="tl-dot absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
-        </div>
-        <div class="flex md:justify-start md:pl-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">Apr 2026</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Hack@Skill Hackathon</h3>
-            <p class="text-sm text-copper-ink">Google Solution Challenge · Two-member team</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Collaborated under strict time constraints to rapidly prototype community support and volunteer coordination features.</p>
-          </article>
-        </div>
+        <span class="tl-hint sm:hidden font-hand text-lg text-copper-ink whitespace-nowrap">keep scrolling →</span>
       </div>
-
-      <!-- Row 3: SevaSetu & Stock Analysis -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">Apr 2026</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">SevaSetu</h3>
-            <p class="text-sm text-copper-ink">Community relief platform</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Built volunteer coordination workflows and Firebase-powered synchronization systems for resource allocation and crisis support routing.</p>
-          </article>
-        </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-          </svg>
-          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
-          <span class="tl-dot absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
-        </div>
-        <div class="flex md:justify-start md:pl-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">May 2026–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Stock Analysis</h3>
-            <p class="text-sm text-copper-ink">Market intelligence dashboard</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Developed a stock analysis platform integrating financial APIs, technical indicators, authentication workflows and interactive visualization dashboards.</p>
-          </article>
-        </div>
-      </div>
-
-      <!-- Row 4: NoteBloom & FilmFare -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">May 2026–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">NoteBloom</h3>
-            <p class="text-sm text-copper-ink">Digital study journal</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Created a progressive web app (PWA) focused on note-taking, screenshot organization, local-first storage and customizable notebook experiences.</p>
-          </article>
-        </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-          </svg>
-          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
-          <span class="tl-dot tl-now absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
-        </div>
-        <div class="flex md:justify-start md:pl-8 relative">
-          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">FilmFare</h3>
-            <p class="text-sm text-copper-ink">Retro digital photobooth</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Built a browser-based photobooth experience using React, Fabric.js, WebRTC and Canvas APIs featuring Polaroid, Digicam and Film Strip layouts, interactive stickers and high-resolution exports.</p>
-            <a href="https://sammmiksha.github.io/FlimFare/" target="_blank" rel="noopener"
-              class="inline-block mt-3 text-sm font-medium text-copper-ink hover:text-pine-tree transition-colors duration-150">Live site →</a>
-          </article>
-        </div>
-      </div>
-
-      <!-- Row 5: PostMortem-AI & NLP journey -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">PostMortem-AI</h3>
-            <p class="text-sm text-copper-ink">Incident intelligence engine</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Building an AI-powered platform that transforms raw incident reports into structured postmortems, root cause analysis, timelines, impact assessments and operational recommendations.</p>
-          </article>
-        </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-          </svg>
-          <span class="tl-dot tl-now absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
-          <span class="tl-dot tl-now absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
-        </div>
-        <div class="flex md:justify-start md:pl-8 relative">
-          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <img src="assets/coffee.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
-              class="sticker absolute -top-4 -right-4 w-10 h-10 z-20">
-            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">NLP engineering journey</h3>
-            <p class="text-sm text-copper-ink">Natural language processing and LLM systems</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Actively studying NLP pipelines, embeddings, tokenization, retrieval systems, prompt engineering and applied machine learning workflows.</p>
-          </article>
-        </div>
-      </div>
-
-      <!-- Row 6: Open source & Google ML -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <img src="assets/discoball.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
-              class="sticker absolute -top-6 -right-6 w-14 h-14 z-20">
-            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Open source contributions</h3>
-            <p class="text-sm text-copper-ink">GitHub PRs and community development</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Contributing bug fixes, feature enhancements, issue resolutions, testing improvements and documentation updates across open-source repositories.</p>
-          </article>
-        </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
-          </svg>
-          <span class="tl-dot tl-now absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
-          <span class="tl-dot tl-now absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
-        </div>
-        <div class="flex md:justify-start md:pl-8 relative">
-          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
-            <p class="text-xs text-dingley tabular-nums">Present</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Google Machine Learning Crash Course</h3>
-            <p class="text-sm text-copper-ink">In progress · Google</p>
-            <p class="text-sm text-kombu-green leading-relaxed mt-2">Developing practical knowledge of regression models, neural networks, model evaluation, feature engineering and machine learning fundamentals.</p>
-          </article>
-        </div>
-      </div>
-
-      <!-- Row 7: What's next -->
-      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
-        <div class="flex md:justify-end md:pr-8 relative">
-          <span class="tl-dot tl-future md:hidden absolute -left-9 top-6"></span>
-          <article class="w-full max-w-sm bg-paper-bg border border-dashed border-dingley/40 p-5 rounded-xl relative">
-            <p class="text-xs text-dingley">Future</p>
-            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">What's next</h3>
-            <p class="text-sm text-copper-ink">Upcoming engineering goals</p>
-            <ul class="text-sm text-kombu-green leading-relaxed mt-2 list-disc list-inside space-y-0.5">
-              <li>Advanced NLP and retrieval-augmented generation (RAG)</li>
-              <li>Distributed systems fundamentals</li>
-              <li>Production cloud architecture</li>
-              <li>MLOps and AI deployment workflows</li>
-              <li>Large-scale backend engineering</li>
-              <li>AI infrastructure and platform development</li>
-            </ul>
-          </article>
-        </div>
-        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
-            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40" />
-          </svg>
-          <span class="tl-dot tl-future absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2"></span>
-        </div>
-        <div class="hidden md:block"></div>
-      </div>
-
     </div>
   </section>
 
@@ -2085,29 +2144,98 @@
       });
     }
 
-    // ── TIMELINE INK: the path is traced up to the reading line as you scroll ──
-    const timelinePath = document.getElementById('timeline-path');
-    const timelineRows = [...timelinePath.querySelectorAll('.tl-row')].map(row => ({
-      row,
-      ink: row.querySelector('.tl-ink'),
-      dots: [...row.querySelectorAll('.tl-center .tl-dot[data-at]')]
-    }));
-    const mobileInk = document.getElementById('tl-mobile-ink');
-    const mobileDots = [...timelinePath.querySelectorAll('.tl-dot-m')];
-    const progressAt = (rect, line) => Math.max(0, Math.min(1, (line - rect.top) / rect.height));
+    // ── TIMELINE: vertical scroll slides the journey sideways; ink traces the path to the reading line ──
+    const NAV_H = 64;
+    const pinTimeline = !prefersReducedMotion;
+    const timeline = document.getElementById('timeline');
+    const tlViewport = document.getElementById('tl-viewport');
+    const tlTrack = document.getElementById('tl-track');
+    const tlSvg = document.getElementById('tl-svg');
+    const tlGuide = document.getElementById('tl-guide');
+    const tlInk = document.getElementById('tl-ink');
+    const tlHints = timeline.querySelectorAll('.tl-hint');
+    const tlBar = document.getElementById('tl-bar');
+    const tlDots = [...tlTrack.querySelectorAll('.tl-dot')];
+    let tlDistance = 0;
+    let tlDotX = [];
+    let tlInkTotal = 0;
+    let tlInkSamples = []; // [x, path length up to x], x ascending
+
+    // Smooth wave through the given points, starting at the track's left edge
+    function wavePath(points) {
+      let d = `M 0 ${points[0][1]} L ${points[0][0]} ${points[0][1]}`;
+      for (let i = 1; i < points.length; i++) {
+        const [x0, y0] = points[i - 1];
+        const [x1, y1] = points[i];
+        const mx = (x0 + x1) / 2;
+        d += ` C ${mx} ${y0}, ${mx} ${y1}, ${x1} ${y1}`;
+      }
+      return d;
+    }
+
+    function layoutTimeline() {
+      timeline.classList.toggle('is-pinned', pinTimeline);
+      tlTrack.style.transform = '';
+
+      const width = tlTrack.scrollWidth;
+      const height = tlTrack.clientHeight;
+      tlSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      tlSvg.style.width = `${width}px`;
+
+      const origin = tlTrack.getBoundingClientRect();
+      const points = tlDots.map(dot => {
+        const r = dot.getBoundingClientRect();
+        return [r.left + r.width / 2 - origin.left, r.top + r.height / 2 - origin.top];
+      });
+      tlDotX = points.map(([x]) => x);
+
+      // Pencil guide runs to the future milestone; ink only covers what has happened
+      tlGuide.setAttribute('d', wavePath(points));
+      tlInk.setAttribute('d', wavePath(points.slice(0, -1)));
+      tlInkTotal = tlInk.getTotalLength();
+      tlInk.style.strokeDasharray = String(tlInkTotal);
+      tlInkSamples = [];
+      for (let i = 0; i <= 200; i++) {
+        const length = (tlInkTotal * i) / 200;
+        tlInkSamples.push([tlInk.getPointAtLength(length).x, length]);
+      }
+
+      tlDistance = Math.max(0, width - tlViewport.clientWidth);
+      const stageHeight = timeline.querySelector('.tl-stage').offsetHeight;
+      timeline.style.height = pinTimeline ? `${stageHeight + tlDistance}px` : '';
+      updateTimeline();
+    }
 
     function updateTimeline() {
-      const line = prefersReducedMotion ? Infinity : window.innerHeight * 0.65;
+      let offset;
+      if (pinTimeline) {
+        offset = Math.max(0, Math.min(tlDistance, NAV_H - timeline.getBoundingClientRect().top));
+        tlTrack.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      } else {
+        offset = tlViewport.scrollLeft;
+      }
 
-      timelineRows.forEach(({ row, ink, dots }) => {
-        const progress = progressAt(row.getBoundingClientRect(), line);
-        if (ink) ink.style.strokeDashoffset = String(1 - progress);
-        dots.forEach(dot => dot.classList.toggle('is-inked', progress >= Number(dot.dataset.at)));
+      const readX = prefersReducedMotion ? Infinity : offset + tlViewport.clientWidth * 0.6;
+      const sample = tlInkSamples.find(([x]) => x >= readX);
+      tlInk.style.strokeDashoffset = String(tlInkTotal - (sample ? sample[1] : tlInkTotal));
+      tlDots.forEach((dot, i) => {
+        if (!dot.classList.contains('tl-future')) dot.classList.toggle('is-inked', tlDotX[i] <= readX);
       });
 
-      mobileInk.style.transform = `scaleY(${progressAt(timelinePath.getBoundingClientRect(), line)})`;
-      mobileDots.forEach(dot => dot.classList.toggle('is-inked', dot.getBoundingClientRect().top < line));
+      const progress = tlDistance ? offset / tlDistance : 1;
+      tlBar.style.transform = `scaleX(${progress})`;
+      tlHints.forEach(hint => { hint.style.opacity = progress > 0.04 ? '0' : '1'; });
     }
+
+    // Keyboard focus on a card link: scroll the page so that card slides into view
+    tlTrack.addEventListener('focusin', (e) => {
+      if (!pinTimeline) return;
+      tlViewport.scrollLeft = 0;
+      const item = e.target.closest('.tl-item');
+      if (!item) return;
+      const x = Math.max(0, Math.min(tlDistance, item.offsetLeft - tlViewport.clientWidth * 0.3));
+      window.scrollTo({ top: window.scrollY + timeline.getBoundingClientRect().top - NAV_H + x, behavior: 'auto' });
+    });
 
     let timelineTicking = false;
     const scheduleTimeline = () => {
@@ -2119,8 +2247,9 @@
       });
     };
     window.addEventListener('scroll', scheduleTimeline, { passive: true });
-    window.addEventListener('resize', scheduleTimeline);
-    updateTimeline();
+    tlViewport.addEventListener('scroll', scheduleTimeline, { passive: true });
+    window.addEventListener('resize', layoutTimeline);
+    layoutTimeline();
   </script>
 
 </body>
