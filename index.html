@@ -10,11 +10,11 @@
   <meta name="description"
     content="Portfolio of Samiksha Patil, a Full Stack Developer, Backend Engineer, and AI Systems Builder. Building production-ready web apps with React, FastAPI, PostgreSQL & AI integrations.">
 
-  <!-- Google Fonts: Playfair Display (Headings), Inter (Body), Caveat (Handwritten accents) -->
+  <!-- Google Fonts: Playfair Display (headlines), Inter (interface), Caveat (handwritten notes) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@400;500;600&family=Caveat:wght@400;600&display=swap"
     rel="stylesheet">
 
   <!-- Tailwind CSS v3 CDN -->
@@ -29,6 +29,7 @@
             'dingley': '#6A784D',
             'brandy': '#DEC59E',
             'pale-copper': '#C4866D',
+            'copper-ink': '#9A5B43',
             'paper-bg': '#FCF9F2',
             'paper-dark': '#F4EFE6',
           },
@@ -36,14 +37,28 @@
             serif: ['"Playfair Display"', 'serif'],
             sans: ['Inter', 'sans-serif'],
             hand: ['Caveat', 'cursive'],
-          }
+          },
+          boxShadow: {
+            paper: '0 1px 2px rgba(32, 40, 11, 0.05)',
+            lift: '0 8px 24px rgba(32, 40, 11, 0.08)',
+          },
+          transitionTimingFunction: {
+            soft: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          },
         }
       }
     }
   </script>
 
-  <!-- Custom Core Styles & Animations -->
   <style>
+    :root {
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html {
+      scroll-padding-top: 72px;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
@@ -62,6 +77,11 @@
       background: #33432B;
     }
 
+    :focus-visible {
+      outline: 2px solid #9A5B43;
+      outline-offset: 2px;
+    }
+
     /* Paper Grid Pattern Background */
     .bg-grid-paper {
       background-color: #FCF9F2;
@@ -69,6 +89,29 @@
         linear-gradient(to right, rgba(106, 120, 77, 0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(106, 120, 77, 0.05) 1px, transparent 1px);
       background-size: 24px 24px;
+    }
+
+    /* Nav links: a pen stroke slides in under the hovered link */
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      border-radius: 2px;
+      background: #C4866D;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 200ms var(--ease);
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
     }
 
     /* 3D Book Transforms */
@@ -93,34 +136,16 @@
       transform-origin: left center;
     }
 
-    /* Active State for Staggered Tabs */
+    /* Active state for folder tabs */
     .active-tab {
       background-color: #FCF9F2 !important;
       border-bottom-color: #FCF9F2 !important;
       transform: translateY(0) !important;
-      font-weight: 700;
       color: #20280B !important;
       z-index: 40 !important;
     }
 
-    /* Floating micro-animations */
-    @keyframes float {
-
-      0%,
-      100% {
-        transform: translateY(0px) rotate(0deg);
-      }
-
-      50% {
-        transform: translateY(-8px) rotate(0.5deg);
-      }
-    }
-
-    .animate-float {
-      animation: float 6s ease-in-out infinite;
-    }
-
-    /* Page styles */
+    /* Book sheets */
     .sheet {
       position: absolute;
       width: 50%;
@@ -131,202 +156,396 @@
       transform-style: preserve-3d;
     }
 
-    /* Reveal Animations on Scroll */
+    /* Page-curl shade that darkens the spine side while a sheet turns */
+    .curl {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 400ms var(--ease);
+    }
+
+    .curl-front {
+      background: linear-gradient(to right, rgba(32, 40, 11, 0.14), rgba(32, 40, 11, 0) 45%);
+    }
+
+    .curl-back {
+      background: linear-gradient(to left, rgba(32, 40, 11, 0.14), rgba(32, 40, 11, 0) 45%);
+    }
+
+    .sheet.turning .curl {
+      opacity: 1;
+    }
+
+    /* Reveal on scroll */
     .reveal {
       opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
+      transform: translateY(12px);
+      transition: opacity 500ms var(--ease), transform 500ms var(--ease);
     }
 
     .reveal.active {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
 
-    @keyframes pulse-circle {
-
-      0%,
-      100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(216, 176, 140, 0.4);
+    /* Hero entrance: one fade and rise with a small stagger */
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
       }
 
-      50% {
-        transform: scale(1.15);
-        box-shadow: 0 0 0 6px rgba(216, 176, 140, 0);
+      to {
+        opacity: 1;
+        transform: none;
       }
     }
 
-    .animate-pulse-circle {
-      animation: pulse-circle 2s infinite;
+    .enter {
+      animation: rise 500ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+
+    /* Content swap for tabs and the mobile journal */
+    @keyframes swap-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .swap-in {
+      animation: swap-in 300ms var(--ease) both;
+    }
+
+    /* Signature detail: pen strokes that draw themselves once */
+    .ink {
+      position: relative;
+      display: inline-block;
+    }
+
+    .ink svg {
+      position: absolute;
+      left: -3%;
+      bottom: -0.14em;
+      width: 106%;
+      height: 0.34em;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .ink path {
+      fill: none;
+      stroke: #C4866D;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 800ms var(--ease) 250ms;
+    }
+
+    .reveal.active .ink path {
+      stroke-dashoffset: 0;
+    }
+
+    @keyframes draw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .draw path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw 900ms var(--ease) 500ms forwards;
+    }
+
+    .signature {
+      display: inline-block;
+      clip-path: inset(-20% 100% -20% -5%);
+      transition: clip-path 1400ms var(--ease) 400ms;
+    }
+
+    .reveal.active .signature {
+      clip-path: inset(-20% -5% -20% -5%);
+    }
+
+    /* Hero polaroid follows the cursor a few degrees, like a photo in hand */
+    #hero-polaroid {
+      transition: transform 400ms var(--ease);
+    }
+
+    /* Stickers: peel on hover, pick up and move with a mouse */
+    .sticker {
+      user-select: none;
+      -webkit-user-drag: none;
+      translate: var(--dx, 0px) var(--dy, 0px);
+    }
+
+    @media (pointer: fine) {
+      .sticker {
+        cursor: grab;
+        touch-action: none;
+        transition: scale 150ms var(--ease), rotate 150ms var(--ease);
+      }
+
+      .sticker:hover {
+        scale: 1.04;
+        rotate: -3deg;
+      }
+
+      .sticker.is-held {
+        cursor: grabbing;
+        scale: 1.08;
+        rotate: -6deg;
+        filter: drop-shadow(0 8px 10px rgba(32, 40, 11, 0.18));
+        z-index: 60;
+      }
+
+      .sticker.is-returning {
+        transition: translate 400ms var(--ease), scale 150ms var(--ease), rotate 150ms var(--ease);
+      }
+    }
+
+    /* Timeline: an ink line traces the pencil path as you scroll */
+    .tl-guide {
+      fill: none;
+      stroke: rgba(106, 120, 77, 0.3);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 6;
+    }
+
+    .tl-ink {
+      fill: none;
+      stroke: #6A784D;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+
+    .tl-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 3px solid #6A784D;
+      background: #FCF9F2;
+      z-index: 10;
+      transition: background-color 300ms var(--ease);
+    }
+
+    .tl-dot.is-inked {
+      background: #6A784D;
+      animation: stamp 400ms var(--ease);
+    }
+
+    .tl-dot.tl-now.is-inked {
+      background: #C4866D;
+    }
+
+    .tl-dot.tl-future {
+      border-style: dashed;
+      background: transparent;
+    }
+
+    @keyframes stamp {
+      from {
+        scale: 1.3;
+      }
+
+      to {
+        scale: 1;
+      }
+    }
+
+    /* Breathing room between timeline cards without breaking the path */
+    @media (min-width: 768px) {
+      .tl-row> :not(.tl-center) {
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .reveal,
+      .reveal.active {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .enter,
+      .swap-in,
+      .tl-dot.is-inked {
+        animation: none;
+      }
+
+      .ink path,
+      .draw path {
+        stroke-dashoffset: 0;
+        transition: none;
+        animation: none;
+      }
+
+      .signature {
+        clip-path: none;
+        transition: none;
+      }
+
+      .sheet,
+      .curl,
+      #hero-polaroid {
+        transition: none;
+      }
     }
   </style>
 </head>
 
 <body
-  class="bg-grid-paper text-pine-tree font-sans selection:bg-brandy selection:text-pine-tree overflow-x-hidden min-h-screen flex flex-col">
+  class="bg-grid-paper text-pine-tree font-sans antialiased selection:bg-brandy selection:text-pine-tree overflow-x-hidden min-h-screen flex flex-col">
 
   <!-- NAVBAR -->
-  <nav
-    class="sticky top-0 z-50 w-full bg-paper-bg/90 backdrop-blur-md border-b border-dingley/20 px-6 py-4 transition-all duration-300">
-    <div class="max-w-6xl mx-auto flex justify-between items-center">
+  <nav class="sticky top-0 z-50 w-full bg-paper-bg/90 backdrop-blur-md border-b border-pine-tree/10 px-6">
+    <div class="max-w-6xl mx-auto h-16 flex justify-between items-center">
       <a href="#home"
-        class="font-serif text-2xl font-bold tracking-tight text-pine-tree hover:text-dingley transition-colors duration-200">
-        samiksha<span class="text-pale-copper">.patil</span><span
-          class="text-dingley font-sans font-normal ml-1 text-base">✦</span>
+        class="font-serif text-xl font-medium tracking-tight text-pine-tree hover:text-kombu-green transition-colors duration-150">
+        samiksha<span class="text-copper-ink">.patil</span>
       </a>
 
-      <div class="hidden md:flex items-center space-x-8">
-        <a href="#about"
-          class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper transition-colors duration-200 relative group py-1">
-          About
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-pale-copper transition-all duration-300 group-hover:w-full"></span>
-        </a>
-        <a href="#technologies"
-          class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper transition-colors duration-200 relative group py-1">
-          Core Tech
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-pale-copper transition-all duration-300 group-hover:w-full"></span>
-        </a>
-        <a href="#tech-stack"
-          class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper transition-colors duration-200 relative group py-1">
-          Full Stack
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-pale-copper transition-all duration-300 group-hover:w-full"></span>
-        </a>
-        <a href="#project-journal"
-          class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper transition-colors duration-200 relative group py-1">
-          Project Journal
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-pale-copper transition-all duration-300 group-hover:w-full"></span>
-        </a>
-        <a href="#timeline"
-          class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper transition-colors duration-200 relative group py-1">
-          Timeline
-          <span
-            class="absolute bottom-0 left-0 w-0 h-0.5 bg-pale-copper transition-all duration-300 group-hover:w-full"></span>
-        </a>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-kombu-green">
+        <a href="#about" class="nav-link py-1 hover:text-pine-tree transition-colors duration-150">About</a>
+        <a href="#technologies" class="nav-link py-1 hover:text-pine-tree transition-colors duration-150">Core tech</a>
+        <a href="#tech-stack" class="nav-link py-1 hover:text-pine-tree transition-colors duration-150">Full stack</a>
+        <a href="#project-journal" class="nav-link py-1 hover:text-pine-tree transition-colors duration-150">Project journal</a>
+        <a href="#timeline" class="nav-link py-1 hover:text-pine-tree transition-colors duration-150">Timeline</a>
         <a href="#contact"
-          class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper transition-colors duration-200 relative group group-hover:underline py-1">
-          Contact
-        </a>
+          class="inline-flex items-center h-9 px-4 rounded-lg bg-pine-tree text-paper-bg hover:bg-kombu-green transition-[background-color,transform] duration-150 active:scale-[0.98]">Contact</a>
       </div>
 
       <!-- Mobile Nav Toggle -->
-      <button id="mobile-menu-btn" class="md:hidden text-kombu-green focus:outline-none p-1"
-        aria-label="Toggle Navigation Menu">
+      <button id="mobile-menu-btn" class="md:hidden text-kombu-green p-1 rounded-md" aria-label="Toggle navigation menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
             d="M4 6h16M4 12h16M4 18h16"></path>
         </svg>
       </button>
     </div>
 
     <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu"
-      class="hidden md:hidden w-full bg-paper-bg/95 border-b border-dingley/20 px-6 py-4 flex flex-col space-y-4 mt-3">
-      <a href="#about"
-        class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper py-1">About</a>
-      <a href="#technologies"
-        class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper py-1">Core Tech</a>
-      <a href="#tech-stack"
-        class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper py-1">Full Stack</a>
-      <a href="#project-journal"
-        class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper py-1">Project Journal</a>
-      <a href="#timeline"
-        class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper py-1">Timeline</a>
-      <a href="#contact"
-        class="text-sm font-semibold tracking-wide text-kombu-green hover:text-pale-copper py-1">Contact</a>
+    <div id="mobile-menu" class="hidden md:hidden w-full border-t border-pine-tree/10 py-3 flex flex-col">
+      <a href="#about" class="py-2 text-sm font-medium text-kombu-green hover:text-pine-tree">About</a>
+      <a href="#technologies" class="py-2 text-sm font-medium text-kombu-green hover:text-pine-tree">Core tech</a>
+      <a href="#tech-stack" class="py-2 text-sm font-medium text-kombu-green hover:text-pine-tree">Full stack</a>
+      <a href="#project-journal" class="py-2 text-sm font-medium text-kombu-green hover:text-pine-tree">Project journal</a>
+      <a href="#timeline" class="py-2 text-sm font-medium text-kombu-green hover:text-pine-tree">Timeline</a>
+      <a href="#contact" class="py-2 text-sm font-medium text-kombu-green hover:text-pine-tree">Contact</a>
     </div>
   </nav>
 
   <!-- HERO SECTION -->
   <header id="home"
-    class="relative max-w-6xl mx-auto px-6 py-12 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-12 items-center flex-grow animate-fade-in ovverflow-hidden">
+    class="relative max-w-6xl w-full mx-auto px-6 py-12 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-12 items-center flex-grow">
 
-    <!-- Left column: Header text -->
-    <div class="md:col-span-7 space-y-6 order-2 md:order-1">
-      <div
-        class="inline-flex items-center space-x-2 bg-paper-dark border border-dingley/30 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-dingley shadow-sm">
-        <span class="w-2 h-2 rounded-full bg-pale-copper animate-pulse"></span>
-        <span>Open to Internships &amp; Collabs</span>
-      </div>
+    <!-- Left column: intro -->
+    <div class="md:col-span-7 space-y-6">
+      <p class="enter flex items-center gap-2 text-sm text-kombu-green" style="--i: 0">
+        <span class="w-2 h-2 rounded-full bg-pale-copper"></span>
+        Open to internships and collaborations
+      </p>
 
-      <div class="space-y-2">
+      <div class="enter space-y-3" style="--i: 1">
         <h1
-          class="relative font-serif text-5xl md:text-7xl font-bold tracking-tight leading-none text-pine-tree inline-block">
+          class="relative inline-block pr-16 font-serif text-5xl md:text-7xl font-medium tracking-[-0.03em] leading-[1.04] text-pine-tree">
           Samiksha Patil
-          <!-- Silverstar sticker (scaled to 60px) -->
-          &nbsp;&nbsp;&nbsp;
-          <img src="assets/sliverstar.png" alt="silver star"
-            class="absolute -top-6 -right-12 w-[100px] h-[100px] opacity-90 select-none pointer-events-none animate-pulse">
+          <img src="assets/sliverstar.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+            class="sticker absolute -top-6 -right-6 md:-right-8 w-20 md:w-24 h-auto opacity-90">
         </h1>
-        <div class="text-xs font-semibold text-kombu-green/80 tracking-wide pt-1">
-          Mumbai, India 🇮🇳 &bull; BSc Information Technology &bull; CGPI 9.15 &bull; Open Source Contributor
-        </div>
-        <p class="text-lg md:text-xl font-medium tracking-wide text-dingley uppercase font-semibold">
-          Full Stack Developer &bull; FastAPI Backend Engineer &bull; AI Systems Builder
+        <p class="text-sm text-dingley">
+          Mumbai, India · BSc Information Technology · CGPI 9.15 · Open source contributor
         </p>
       </div>
 
-      <p class="text-base md:text-lg text-kombu-green/90 leading-relaxed max-w-xl">
-        I build full-stack applications, backend systems, and AI-powered tools that solve real-world problems.
-      </p>
+      <div class="enter space-y-3 max-w-xl" style="--i: 2">
+        <p class="text-lg md:text-xl font-medium text-kombu-green">
+          Full-stack developer, FastAPI backend engineer and AI systems builder
+        </p>
+        <p class="text-base md:text-lg text-kombu-green/90 leading-relaxed">
+          I build full-stack applications, backend systems and AI-powered tools that solve real-world problems.
+        </p>
+      </div>
 
-      <!-- Buttons -->
-      <div class="flex flex-wrap gap-4 pt-2">
+      <!-- Actions -->
+      <div class="enter flex flex-wrap items-center gap-3 pt-2" style="--i: 3">
         <a href="assets/resume.pdf" download="resume.pdf"
-          class="px-6 py-3 rounded-lg font-semibold text-sm bg-pale-copper text-paper-bg hover:bg-[#b0745b] shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 text-center z-10">
-          View Resume
+          class="inline-flex items-center gap-2 h-12 px-5 rounded-lg text-sm font-medium bg-pine-tree text-paper-bg hover:bg-kombu-green transition-[background-color,transform] duration-150 active:scale-[0.98]">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+          </svg>
+          Download resume
         </a>
-        <a href="https://github.com/sammmiksha" target="_blank"
-          class="px-6 py-3 rounded-lg font-semibold text-sm bg-kombu-green text-paper-bg hover:bg-pine-tree shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 text-center z-10">
+        <a href="https://github.com/sammmiksha" target="_blank" rel="noopener"
+          class="inline-flex items-center gap-2 h-12 px-5 rounded-lg text-sm font-medium bg-paper-bg border border-pine-tree/15 text-pine-tree hover:bg-paper-dark transition-[background-color,transform] duration-150 active:scale-[0.98]">
+          <svg class="w-[18px] h-[18px] text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+            <path d="M9 18c-4.51 2-5-2-7-2" />
+          </svg>
           GitHub
         </a>
-        <a href="https://www.linkedin.com/in/sammmikshapatil" target="_blank"
-          class="px-6 py-3 rounded-lg font-semibold text-sm border-2 border-dingley text-pine-tree hover:bg-paper-dark transition-all duration-300 text-center z-10">
-          LinkedIn
-        </a>
       </div>
+
+      <p class="enter hidden [@media(pointer:fine)]:block font-hand text-xl text-copper-ink" style="--i: 4">
+        psst, the stickers peel off. Try dragging the star
+      </p>
     </div>
 
-    <!-- Right column: Polaroid Photo & Doodles -->
-    <div class="md:col-span-5 flex justify-center relative order-1 md:order-2">
+    <!-- Right column: polaroid -->
+    <div id="hero-photo" class="enter md:col-span-5 flex justify-center relative" style="--i: 2">
 
-      <div class="relative w-[300px] md:w-[380px] p-4 bg-paper-bg border border-dingley/20 rounded-lg shadow-xl z-10">
-        <!-- Pushpin Decoration -->
-        <div class="absolute -top-3 left-1/2 -ml-3 z-10">
-          <svg class="w-8 h-8 drop-shadow-md text-pale-copper" fill="currentColor" viewBox="0 0 24 24">
+      <div id="hero-polaroid"
+        class="relative w-[300px] md:w-[380px] p-4 bg-paper-bg border border-pine-tree/10 rounded-xl shadow-lift z-10">
+        <!-- Pushpin -->
+        <div class="absolute -top-3 left-1/2 -ml-4 z-10" aria-hidden="true">
+          <svg class="w-8 h-8 text-pale-copper" fill="currentColor" viewBox="0 0 24 24">
             <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
           </svg>
         </div>
 
-        <!-- Image Frame -->
-        <div class="overflow-hidden rounded border border-dingley/10 bg-paper-dark">
-          <img src="assets/portrait_working.jpg" alt="Samiksha Patil coding at desk"
-            class="w-full h-auto object-cover select-none">
+        <div class="overflow-hidden rounded-md border border-pine-tree/10 bg-paper-dark">
+          <img src="assets/portrait_working.jpg" alt="Illustrated portrait of Samiksha Patil coding at her desk"
+            class="w-full h-auto object-cover select-none" draggable="false">
         </div>
 
-        <!-- Caption -->
-        <div class="pt-4 text-center">
-          <p class="font-hand text-2xl text-dingley">building systems ✦</p>
-        </div>
+        <p class="pt-4 text-center font-hand text-2xl text-kombu-green">building systems</p>
       </div>
 
-      <!-- Accent SVG Arrow sticker -->
-      <div class="absolute -bottom-8 -left-6 hidden md:block text-pale-copper select-none">
-        <svg class="w-20 h-20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 100 100">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M15,20 C35,25 45,5 65,30 C75,40 68,55 50,55 C45,55 35,45 40,35 C42,32 50,32 52,38 L55,50" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M48,42 L55,50 L63,40" />
+      <!-- Hand-drawn note pointing at the photo -->
+      <div class="absolute -bottom-12 -left-4 hidden md:flex items-end gap-1 select-none" aria-hidden="true">
+        <span class="font-hand text-xl text-copper-ink whitespace-nowrap pb-1">Python · React</span>
+        <svg class="draw w-16 h-16 text-pale-copper" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 64 64">
+          <path pathLength="1" d="M6 56 C 22 54, 38 44, 46 18" />
+          <path pathLength="1" d="M36 24 L 46 16 L 52 28" />
         </svg>
-        <span class="absolute top-10 left-12 font-hand text-sm tracking-wider text-pale-copper">Python &bull;
-          React</span>
       </div>
 
-      <!-- Lotus Flower sticker top right -->
-      <div class="absolute -top-10 -right-6 hidden md:block text-dingley opacity-40 select-none">
+      <!-- Lotus doodle -->
+      <div class="absolute -top-10 -right-6 hidden md:block text-dingley opacity-40 select-none" aria-hidden="true">
         <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 100 100">
           <path d="M50,15 C45,35 35,40 15,50 C35,60 45,65 50,85 C55,65 65,60 85,50 C65,40 55,35 50,15 Z" />
           <path d="M50,28 C47,42 42,47 28,50 C42,53 47,58 50,72 C53,58 58,53 72,50 C58,47 53,42 50,28 Z" />
@@ -336,1090 +555,696 @@
   </header>
 
   <!-- CURRENTLY BUILDING SECTION -->
-  <section class="w-full bg-paper-dark border-y border-dingley/20 py-8 px-6 shadow-inner animate-fade-in">
+  <section class="w-full bg-paper-dark border-y border-pine-tree/10 py-8 px-6">
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-      <div class="flex items-center space-x-3">
-        <span class="font-serif text-xl font-bold tracking-tight text-pine-tree">Currently Building</span>
-        <span class="text-pale-copper font-bold">✦</span>
-      </div>
-      <div
-        class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 w-full md:w-auto flex-grow justify-items-stretch">
-        <div
-          class="bg-paper-bg border border-dingley/20 px-4 py-3 rounded shadow-sm hover:shadow transition-shadow duration-200">
-          <span class="text-pale-copper mr-1 font-bold">→</span>
-          <span class="text-sm font-medium">EduShield</span>
-          <p class="text-xs text-kombu-green/70">AI Academic Integrity</p>
-        </div>
-        <div
-          class="bg-paper-bg border border-dingley/20 px-4 py-3 rounded shadow-sm hover:shadow transition-shadow duration-200">
-          <span class="text-pale-copper mr-1 font-bold">→</span>
-          <span class="text-sm font-medium">NLP Engineering</span>
-          <p class="text-xs text-kombu-green/70">Learning Core Linguistics</p>
-        </div>
-        <div
-          class="bg-paper-bg border border-dingley/20 px-4 py-3 rounded shadow-sm hover:shadow transition-shadow duration-200">
-          <span class="text-pale-copper mr-1 font-bold">→</span>
-          <span class="text-sm font-medium">Exploring LLMs</span>
-          <p class="text-xs text-kombu-green/70">Architecting agent tools</p>
-        </div>
-        <div
-          class="bg-paper-bg border border-dingley/20 px-4 py-3 rounded shadow-sm hover:shadow transition-shadow duration-200">
-          <span class="text-pale-copper mr-1 font-bold">→</span>
-          <span class="text-sm font-medium">Open Source</span>
-          <p class="text-xs text-kombu-green/70">Contributing on GitHub</p>
-        </div>
-      </div>
+      <h2 class="font-serif text-xl font-medium tracking-tight text-pine-tree whitespace-nowrap">Currently building</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full md:w-auto flex-grow">
+        <li class="flex gap-2.5 bg-paper-bg border border-pine-tree/10 px-4 py-3 rounded-lg shadow-paper">
+          <svg class="w-4 h-4 mt-0.5 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-pine-tree">EduShield</p>
+            <p class="text-xs text-dingley">AI academic integrity</p>
+          </div>
+        </li>
+        <li class="flex gap-2.5 bg-paper-bg border border-pine-tree/10 px-4 py-3 rounded-lg shadow-paper">
+          <svg class="w-4 h-4 mt-0.5 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-pine-tree">NLP engineering</p>
+            <p class="text-xs text-dingley">Learning core linguistics</p>
+          </div>
+        </li>
+        <li class="flex gap-2.5 bg-paper-bg border border-pine-tree/10 px-4 py-3 rounded-lg shadow-paper">
+          <svg class="w-4 h-4 mt-0.5 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-pine-tree">Exploring LLMs</p>
+            <p class="text-xs text-dingley">Architecting agent tools</p>
+          </div>
+        </li>
+        <li class="flex gap-2.5 bg-paper-bg border border-pine-tree/10 px-4 py-3 rounded-lg shadow-paper">
+          <svg class="w-4 h-4 mt-0.5 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-pine-tree">Open source</p>
+            <p class="text-xs text-dingley">Contributing on GitHub</p>
+          </div>
+        </li>
+      </ul>
     </div>
   </section>
 
   <!-- ABOUT ME SECTION -->
-  <section id="about" class="reveal max-w-6xl mx-auto px-6 py-20 grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
+  <section id="about" class="reveal max-w-6xl w-full mx-auto px-6 py-20 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
 
-    <!-- Left column: Taped portrait_cozy.jpg -->
+    <!-- Left column: taped polaroid -->
     <div class="md:col-span-5 flex justify-center relative">
       <div
-        class="relative w-[340px] md:w-[450px] p-4 bg-paper-bg border border-dingley/20 rounded shadow-lg transform -rotate-2 z-10">
-        <!-- Red flower pressed sticker (scaled to 45px, top-right polaroid corner) -->
-        <img src="assets/redflower.png" alt="pressed flower sticker"
-          class="absolute -top-5 -right-5 w-[90px] h-[90px] z-20 select-none pointer-events-none">
+        class="relative w-[320px] md:w-[448px] p-4 bg-paper-bg border border-pine-tree/10 rounded-xl shadow-lift transform -rotate-2 z-10">
+        <!-- Pressed flower -->
+        <img src="assets/redflower.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+          class="sticker absolute -top-5 -right-5 w-[88px] h-[88px] z-20">
 
-        <!-- Diagonal Washi Tape Sticker (top-left) -->
+        <!-- Washi tape -->
         <div
-          class="absolute -top-3 -left-5 bg-brandy/60 border border-brandy/35 w-24 h-7 transform -rotate-12 flex items-center justify-center opacity-85 select-none">
-          <span class="font-hand text-xs tracking-wider text-pine-tree font-bold">good vibes</span>
+          class="absolute -top-3 -left-5 bg-brandy/60 border border-brandy/40 w-24 h-7 transform -rotate-12 flex items-center justify-center select-none"
+          aria-hidden="true">
+          <span class="font-hand text-sm text-pine-tree">good vibes</span>
         </div>
 
-        <!-- Polaroid paperclip SVG sticker (top-right) -->
-        <div class="absolute -top-5 right-6 text-dingley z-10 select-none">
-          <svg class="w-12 h-12 drop-shadow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M5.828 10.172a4 4 0 00-5.656 5.656l8.485 8.485a6 6 0 108.486-8.486L8.657 7.343a8 8 0 10-11.314-11.314l8.486 8.485" />
-          </svg>
+        <div class="overflow-hidden rounded-md border border-pine-tree/10 bg-paper-dark">
+          <img src="assets/portrait_cozy.jpg" alt="Illustrated portrait of Samiksha Patil"
+            class="w-full h-auto object-cover select-none" draggable="false">
         </div>
 
-        <div class="overflow-hidden rounded border border-dingley/10 bg-paper-dark">
-          <img src="assets/portrait_cozy.jpg" alt="Samiksha Patil portrait"
-            class="w-full h-auto object-cover select-none">
-        </div>
-
-        <div class="pt-4 text-center">
-          <p class="font-hand text-2xl text-dingley">notebook log ✦</p>
-        </div>
+        <p class="pt-4 text-center font-hand text-2xl text-kombu-green">notebook log</p>
       </div>
     </div>
 
-    <!-- Right column: Bio and details -->
+    <!-- Right column: bio -->
     <div class="md:col-span-7 space-y-6 relative">
 
-      <div class="space-y-3 z-10 relative">
-        <div class="flex flex-col space-y-1">
-          <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">About Me</span>
-          <!-- storyofmylife.png sticker (scaled to 240px - increased size significantly!) -->
-          <img src="assets/storyofmylife.png" alt="Story of my life scrapbook header"
-            class="w-[240px] h-auto self-start select-none rotate-[5deg] -translate-y-[5px]">
+      <div class="space-y-3 relative z-10">
+        <div class="flex flex-col gap-1">
+          <span class="font-hand text-xl text-copper-ink">About me</span>
+          <img src="assets/storyofmylife.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+            class="sticker relative w-[240px] h-auto self-start rotate-[5deg] -translate-y-1">
         </div>
 
-        <!-- Headline container with relative positioning for the torn paper backdrop -->
         <div class="relative inline-block w-full">
-          <!-- Tornpaper backdrop sticker (positioned behind headline, top-right of headline block, slightly rotated) -->
-          <img src="assets/tornpaper.png" alt="torn paper texture background"
-            class="absolute -top-0 -right-6 w-[220px] h-auto opacity-[0.5] z-0 select-none pointer-events-none rotate-0">
+          <img src="assets/tornpaper.png" alt="" aria-hidden="true"
+            class="absolute top-0 -right-6 w-[224px] h-auto opacity-50 z-0 select-none pointer-events-none">
 
-          <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree pt-1 relative z-10">
-            Driven by code, obsessed with craft.
+          <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree pt-1 relative z-10">
+            Driven by code, obsessed with <span class="ink">craft<svg viewBox="0 0 200 12"
+                preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+              </svg></span>
           </h2>
         </div>
       </div>
 
-      <p class="text-base text-kombu-green/90 leading-relaxed z-10 relative">
-        Hey! I'm Samiksha — a Full Stack Developer and aspiring AI/ML systems engineer. I care deeply about building
-        clean, production-ready web APIs, data pipelines, and intelligent tools that solve practical problems.
+      <p class="text-base text-kombu-green leading-relaxed relative z-10">
+        I'm Samiksha, a full-stack developer and aspiring AI/ML systems engineer. I care about building clean,
+        production-ready web APIs, data pipelines and intelligent tools that solve practical problems.
       </p>
 
-      <p class="text-base text-kombu-green/90 leading-relaxed z-10 relative">
-        I specialize in React, FastAPI, and PostgreSQL, with a growing focus on NLP (Natural Language Processing) and
-        cloud systems. My CGPI of 9.15 (with a Semester 6 GPA of 9.8) reflects the discipline I bring to both academic
-        systems and self-directed building.
+      <p class="text-base text-kombu-green leading-relaxed relative z-10">
+        I specialize in React, FastAPI and PostgreSQL, with a growing focus on NLP (natural language processing) and
+        cloud systems. My CGPI of 9.15, with a semester 6 GPA of 9.8, reflects the discipline I bring to both coursework
+        and self-directed building.
       </p>
 
-      <!-- Grid of key attributes -->
-      <div class="grid grid-cols-2 gap-4 pt-2 z-10 relative">
-        <div class="flex items-center space-x-3 text-sm font-semibold text-pine-tree">
-          <span class="text-pale-copper">✦</span>
-          <span>BSc IT Graduate</span>
-        </div>
-        <div class="flex items-center space-x-3 text-sm font-semibold text-pine-tree">
-          <span class="text-pale-copper">✦</span>
-          <span>FastAPI Backend APIs</span>
-        </div>
-        <div class="flex items-center space-x-3 text-sm font-semibold text-pine-tree">
-          <span class="text-pale-copper">✦</span>
-          <span>React Web Interfaces</span>
-        </div>
-        <div class="flex items-center space-x-3 text-sm font-semibold text-pine-tree">
-          <span class="text-pale-copper">✦</span>
-          <span>PostgreSQL Schemas</span>
-        </div>
-        <div class="flex items-center space-x-3 text-sm font-semibold text-pine-tree">
-          <span class="text-pale-copper">✦</span>
-          <span>AWS Cloud Integration</span>
-        </div>
-        <div class="flex items-center space-x-3 text-sm font-semibold text-pine-tree">
-          <span class="text-pale-copper">✦</span>
-          <span>AI Detection Pipelines</span>
-        </div>
-      </div>
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-3 pt-2 relative z-10 text-sm text-pine-tree">
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>BSc IT graduate</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>FastAPI backend APIs</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>React web interfaces</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>PostgreSQL schemas</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>AWS cloud integration</li>
+        <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>AI detection pipelines</li>
+      </ul>
     </div>
   </section>
 
   <!-- CORE TECHNOLOGIES SECTION -->
-  <section id="technologies" class="reveal w-full bg-paper-dark border-y border-dingley/20 py-20 px-6">
+  <section id="technologies" class="reveal w-full bg-paper-dark border-y border-pine-tree/10 py-20 md:py-24 px-6">
     <div class="max-w-6xl mx-auto space-y-12">
 
-      <!-- Headers -->
       <div class="text-center space-y-2">
-        <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">Recruiter Skimmable</span>
-        <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree">
-          Core Technologies
+        <span class="font-hand text-xl text-copper-ink">What I work with</span>
+        <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">
+          <span class="ink">Core<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+            </svg></span> technologies
         </h2>
-        <p class="text-sm text-kombu-green/70 max-w-md mx-auto">
-          Five fields where I concentrate my core development and engineering effort.
+        <p class="text-sm text-kombu-green max-w-md mx-auto pt-2">
+          Five areas where most of my engineering time goes
         </p>
       </div>
 
-      <!-- Core tech cards -->
       <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
-
-        <!-- Tech 1 -->
-        <div
-          class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
-          <div class="space-y-4">
-            <div
-              class="w-10 h-10 rounded-lg bg-dingley/10 flex items-center justify-center text-dingley font-bold text-lg">
-              01
-            </div>
-            <h3 class="font-serif text-lg font-bold text-pine-tree">FastAPI</h3>
-            <p class="text-xs text-kombu-green/80 leading-relaxed">
-              Building scalable backend APIs. Type safety, automated documentation, and asynchronous runtime handlers.
-            </p>
-          </div>
-        </div>
-
-        <!-- Tech 2 -->
-        <div
-          class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
-          <div class="space-y-4">
-            <div
-              class="w-10 h-10 rounded-lg bg-dingley/10 flex items-center justify-center text-dingley font-bold text-lg">
-              02
-            </div>
-            <h3 class="font-serif text-lg font-bold text-pine-tree">PostgreSQL</h3>
-            <p class="text-xs text-kombu-green/80 leading-relaxed">
-              Designing structured relational systems. Schema modeling, relations mapping, indexing, and complex
-              queries.
-            </p>
-          </div>
-        </div>
-
-        <!-- Tech 3 -->
-        <div
-          class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
-          <div class="space-y-4">
-            <div
-              class="w-10 h-10 rounded-lg bg-dingley/10 flex items-center justify-center text-dingley font-bold text-lg">
-              03
-            </div>
-            <h3 class="font-serif text-lg font-bold text-pine-tree">React</h3>
-            <p class="text-xs text-kombu-green/80 leading-relaxed">
-              Creating responsive user experiences. Structured component architecture, secure dashboard states, and
-              fetch hooks.
-            </p>
-          </div>
-        </div>
-
-        <!-- Tech 4 -->
-        <div
-          class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
-          <div class="space-y-4">
-            <div
-              class="w-10 h-10 rounded-lg bg-dingley/10 flex items-center justify-center text-dingley font-bold text-lg">
-              04
-            </div>
-            <h3 class="font-serif text-lg font-bold text-pine-tree">AWS S3</h3>
-            <p class="text-xs text-kombu-green/80 leading-relaxed">
-              Managing cloud-based storage. Programmatic bucket integrations, credential locks, and scalable media
-              folders.
-            </p>
-          </div>
-        </div>
-
-        <!-- Tech 5 -->
-        <div
-          class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
-          <div class="space-y-4">
-            <div
-              class="w-10 h-10 rounded-lg bg-dingley/10 flex items-center justify-center text-dingley font-bold text-lg">
-              05
-            </div>
-            <h3 class="font-serif text-lg font-bold text-pine-tree">AI &amp; ML</h3>
-            <p class="text-xs text-kombu-green/80 leading-relaxed">
-              Exploring NLP and intelligent systems. Classification engines, text embedding checking, and feature
-              extraction.
-            </p>
-          </div>
-        </div>
-
+        <article
+          class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-3 hover:border-pine-tree/20 transition-colors duration-150">
+          <span class="text-xs text-dingley tabular-nums">01</span>
+          <h3 class="font-serif text-xl font-medium text-pine-tree">FastAPI</h3>
+          <p class="text-sm text-kombu-green leading-relaxed">
+            Building scalable backend APIs. Type safety, automated documentation and asynchronous runtime handlers.
+          </p>
+        </article>
+        <article
+          class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-3 hover:border-pine-tree/20 transition-colors duration-150">
+          <span class="text-xs text-dingley tabular-nums">02</span>
+          <h3 class="font-serif text-xl font-medium text-pine-tree">PostgreSQL</h3>
+          <p class="text-sm text-kombu-green leading-relaxed">
+            Designing structured relational systems. Schema modeling, relations mapping, indexing and complex queries.
+          </p>
+        </article>
+        <article
+          class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-3 hover:border-pine-tree/20 transition-colors duration-150">
+          <span class="text-xs text-dingley tabular-nums">03</span>
+          <h3 class="font-serif text-xl font-medium text-pine-tree">React</h3>
+          <p class="text-sm text-kombu-green leading-relaxed">
+            Creating responsive user experiences. Structured component architecture, secure dashboard states and fetch
+            hooks.
+          </p>
+        </article>
+        <article
+          class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-3 hover:border-pine-tree/20 transition-colors duration-150">
+          <span class="text-xs text-dingley tabular-nums">04</span>
+          <h3 class="font-serif text-xl font-medium text-pine-tree">AWS S3</h3>
+          <p class="text-sm text-kombu-green leading-relaxed">
+            Managing cloud-based storage. Programmatic bucket integrations, credential locks and scalable media folders.
+          </p>
+        </article>
+        <article
+          class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-3 hover:border-pine-tree/20 transition-colors duration-150">
+          <span class="text-xs text-dingley tabular-nums">05</span>
+          <h3 class="font-serif text-xl font-medium text-pine-tree">AI and ML</h3>
+          <p class="text-sm text-kombu-green leading-relaxed">
+            Exploring NLP and intelligent systems. Classification engines, text embedding checking and feature
+            extraction.
+          </p>
+        </article>
       </div>
     </div>
   </section>
 
   <!-- TECH STACK (FOLDER TABS) SECTION -->
-  <section id="tech-stack" class="reveal max-w-4xl mx-auto px-6 py-20 space-y-12">
+  <section id="tech-stack" class="reveal max-w-4xl w-full mx-auto px-6 py-20 md:py-24 space-y-12">
 
-    <!-- Header -->
     <div class="text-center space-y-2">
-      <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">Technical Inventory</span>
-      <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree">Full Stack Skill Index</h2>
-      <p class="text-sm text-kombu-green/70 max-w-sm mx-auto">Click on the folder tabs below to review specific
-        categories from my resume.</p>
+      <span class="font-hand text-xl text-copper-ink">Technical inventory</span>
+      <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Full stack <span
+          class="ink">skill<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+          </svg></span> index</h2>
+      <p class="text-sm text-kombu-green max-w-sm mx-auto pt-2">Skills from my resume, grouped by layer</p>
     </div>
 
-    <!-- Folder Container -->
-    <div class="w-full border border-dingley/30 rounded-lg bg-paper-bg shadow-lg overflow-hidden">
+    <!-- Folder -->
+    <div class="w-full border border-pine-tree/15 rounded-xl bg-paper-bg shadow-lift overflow-hidden">
 
-      <!-- Tab Headers -->
-      <div
-        class="flex border-b border-dingley/20 bg-paper-dark text-xs sm:text-sm font-semibold overflow-x-auto select-none">
-        <button onclick="switchTab('frontend')" id="tab-frontend"
-          class="flex-1 px-4 py-3 border-r border-dingley/20 text-kombu-green hover:bg-paper-bg/50 transition-colors duration-150 outline-none text-center whitespace-nowrap active-tab">
+      <div role="tablist" aria-label="Skill categories"
+        class="flex border-b border-pine-tree/10 bg-paper-dark text-sm font-medium overflow-x-auto select-none">
+        <button role="tab" aria-selected="true" onclick="switchTab('frontend')" id="tab-frontend"
+          class="flex-1 px-4 py-3 border-r border-pine-tree/10 text-kombu-green hover:bg-paper-bg/60 transition-colors duration-150 text-center whitespace-nowrap active-tab">
           Frontend
         </button>
-        <button onclick="switchTab('backend')" id="tab-backend"
-          class="flex-1 px-4 py-3 border-r border-dingley/20 text-kombu-green hover:bg-paper-bg/50 transition-colors duration-150 outline-none text-center whitespace-nowrap">
+        <button role="tab" aria-selected="false" onclick="switchTab('backend')" id="tab-backend"
+          class="flex-1 px-4 py-3 border-r border-pine-tree/10 text-kombu-green hover:bg-paper-bg/60 transition-colors duration-150 text-center whitespace-nowrap">
           Backend
         </button>
-        <button onclick="switchTab('dbcloud')" id="tab-dbcloud"
-          class="flex-1 px-4 py-3 border-r border-dingley/20 text-kombu-green hover:bg-paper-bg/50 transition-colors duration-150 outline-none text-center whitespace-nowrap">
-          Database &amp; Cloud
+        <button role="tab" aria-selected="false" onclick="switchTab('dbcloud')" id="tab-dbcloud"
+          class="flex-1 px-4 py-3 border-r border-pine-tree/10 text-kombu-green hover:bg-paper-bg/60 transition-colors duration-150 text-center whitespace-nowrap">
+          Database and cloud
         </button>
-        <button onclick="switchTab('aiml')" id="tab-aiml"
-          class="flex-1 px-4 py-3 text-kombu-green hover:bg-paper-bg/50 transition-colors duration-150 outline-none text-center whitespace-nowrap">
-          AI &amp; ML
+        <button role="tab" aria-selected="false" onclick="switchTab('aiml')" id="tab-aiml"
+          class="flex-1 px-4 py-3 text-kombu-green hover:bg-paper-bg/60 transition-colors duration-150 text-center whitespace-nowrap">
+          AI and ML
         </button>
       </div>
 
-      <!-- Tab Content Sheets -->
-      <div class="p-6 min-h-[200px] bg-paper-bg select-text">
+      <div class="p-6 min-h-[148px] bg-paper-bg select-text">
 
-        <!-- Frontend Content -->
-        <div id="content-frontend" class="tab-content space-y-6">
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">React.js</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">JavaScript</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">Tailwind CSS</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">HTML5</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">CSS3</span>
-            </div>
-          </div>
-        </div>
+        <ul id="content-frontend" role="tabpanel" class="tab-content grid grid-cols-2 md:grid-cols-3 gap-3">
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>React.js</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>JavaScript</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Tailwind CSS</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>HTML5</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>CSS3</li>
+        </ul>
 
-        <!-- Backend Content -->
-        <div id="content-backend" class="tab-content hidden space-y-6">
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">FastAPI</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">REST APIs</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">JWT Authentication</span>
-            </div>
-          </div>
-        </div>
+        <ul id="content-backend" role="tabpanel" class="tab-content hidden grid grid-cols-2 md:grid-cols-3 gap-3">
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>FastAPI</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>REST APIs</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>JWT authentication</li>
+        </ul>
 
-        <!-- Database & Cloud Content -->
-        <div id="content-dbcloud" class="tab-content hidden space-y-6">
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">PostgreSQL</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">Firebase</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">AWS S3</span>
-            </div>
-          </div>
-        </div>
+        <ul id="content-dbcloud" role="tabpanel" class="tab-content hidden grid grid-cols-2 md:grid-cols-3 gap-3">
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>PostgreSQL</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Firebase</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>AWS S3</li>
+        </ul>
 
-        <!-- AI & ML Content -->
-        <div id="content-aiml" class="tab-content hidden space-y-6">
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">Plagiarism Detection</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">AI Content Analysis</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">Scikit-learn</span>
-            </div>
-            <div class="flex items-center space-x-3 bg-paper-dark/40 border border-dingley/10 p-3 rounded">
-              <span class="text-pale-copper font-bold">✓</span>
-              <span class="text-sm font-medium">NLP Learning</span>
-            </div>
-          </div>
-        </div>
+        <ul id="content-aiml" role="tabpanel" class="tab-content hidden grid grid-cols-2 md:grid-cols-3 gap-3">
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Plagiarism detection</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>AI content analysis</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Scikit-learn</li>
+          <li class="flex items-center gap-2.5 h-11 px-3 bg-paper-dark/50 border border-pine-tree/10 rounded-lg text-sm text-pine-tree"><svg class="w-4 h-4 shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>NLP learning</li>
+        </ul>
 
       </div>
     </div>
   </section>
 
   <!-- PROJECT JOURNAL SECTION -->
-  <section id="project-journal" class="reveal max-w-6xl mx-auto px-6 py-20 space-y-8 flex-grow">
+  <section id="project-journal" class="reveal max-w-6xl w-full mx-auto px-6 py-20 md:py-24 space-y-8 flex-grow">
 
-    <!-- Section Header with tape sticker -->
-    <div class="text-center relative space-y-2 max-w-md mx-auto">
-      <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">Interactive Book System</span>
-      <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree">Project Journal</h2>
-      <p class="text-sm text-kombu-green/70">Staggered index dividers open the project log sheets below.</p>
+    <div class="text-center space-y-2 max-w-lg mx-auto">
+      <span class="font-hand text-xl text-copper-ink">Flip through it</span>
+      <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Project <span
+          class="ink">journal<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+          </svg></span></h2>
+      <p class="text-sm text-kombu-green pt-2">
+        Nine projects, four pages each: the story, the engineering, the architecture and the lessons.
+        <span class="hidden md:inline">Click a page or press ← → to turn it.</span>
+      </p>
     </div>
 
-    <!-- Notebook Index Divider Tabs -->
-    <div
-      class="flex flex-wrap md:flex-nowrap justify-start md:space-x-1 border-b border-dingley/30 pt-4 px-4 select-none overflow-x-auto">
-      <button onclick="selectProject('edushield')" id="tab-proj-edushield"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none active-tab mr-1 md:mr-0">
-        EduShield
-      </button>
-      <button onclick="selectProject('postmortem')" id="tab-proj-postmortem"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        PostMortem-AI
-      </button>
-      <button onclick="selectProject('filmfare')" id="tab-proj-filmfare"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        FilmFare
-      </button>
-      <button onclick="selectProject('stockai')" id="tab-proj-stockai"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        Stock Analysis
-      </button>
-      <button onclick="selectProject('notebloom')" id="tab-proj-notebloom"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        NoteBloom
-      </button>
-      <button onclick="selectProject('sevasetu')" id="tab-proj-sevasetu"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        SevaSetu
-      </button>
-      <button onclick="selectProject('kitchenoptima')" id="tab-proj-kitchenoptima"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        KitchenOptima
-      </button>
-      <button onclick="selectProject('auditplatform')" id="tab-proj-auditplatform"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none mr-1 md:mr-0">
-        Website Audit
-      </button>
-      <button onclick="selectProject('desktoppet')" id="tab-proj-desktoppet"
-        class="px-6 py-2 bg-paper-dark border-t border-x border-dingley/20 rounded-t-md text-xs sm:text-sm font-semibold tracking-wide text-kombu-green hover:bg-paper-bg/40 transform translate-y-1 transition-all duration-200 outline-none">
-        Desktop Pet
-      </button>
+    <!-- Notebook index divider tabs -->
+    <div id="project-tabs" role="tablist" aria-label="Projects"
+      class="relative flex gap-1 border-b border-pine-tree/15 pt-4 px-4 select-none overflow-x-auto">
+      <button role="tab" onclick="selectProject('edushield')" id="tab-proj-edushield"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft active-tab">EduShield</button>
+      <button role="tab" onclick="selectProject('postmortem')" id="tab-proj-postmortem"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">PostMortem-AI</button>
+      <button role="tab" onclick="selectProject('filmfare')" id="tab-proj-filmfare"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">FilmFare</button>
+      <button role="tab" onclick="selectProject('stockai')" id="tab-proj-stockai"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Stock Analysis</button>
+      <button role="tab" onclick="selectProject('notebloom')" id="tab-proj-notebloom"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">NoteBloom</button>
+      <button role="tab" onclick="selectProject('sevasetu')" id="tab-proj-sevasetu"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">SevaSetu</button>
+      <button role="tab" onclick="selectProject('kitchenoptima')" id="tab-proj-kitchenoptima"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">KitchenOptima</button>
+      <button role="tab" onclick="selectProject('auditplatform')" id="tab-proj-auditplatform"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Website Audit</button>
+      <button role="tab" onclick="selectProject('desktoppet')" id="tab-proj-desktoppet"
+        class="shrink-0 px-4 py-2 bg-paper-dark border-t border-x border-pine-tree/10 rounded-t-lg text-sm font-medium text-kombu-green whitespace-nowrap hover:bg-paper-bg/60 transform translate-y-1 transition-[transform,background-color,color] duration-150 ease-soft">Desktop Pet</button>
     </div>
 
-    <!-- DUAL PAGE BOOK CONTAINER (Desktop Layout >= 768px) -->
+    <!-- DUAL PAGE BOOK (>= 768px) -->
     <div class="hidden md:block relative w-full h-[580px] perspective-1500 font-sans mt-2">
       <div class="w-full h-full relative transform-style-3d flex">
 
-        <!-- LEFT PAGE (Static Base: INDEX) -->
+        <!-- Left page (static base: title page) -->
         <div
-          class="w-1/2 h-full bg-paper-bg border-r border-dingley/20 rounded-l-lg shadow-xl p-8 flex flex-col justify-between select-text z-0 border-l border-y border-dingley/10">
-          <div id="left-base-content" class="space-y-6">
-            <!-- Dynamically Loaded -->
-          </div>
-          <div
-            class="text-xs text-dingley font-semibold tracking-wide uppercase select-none border-t border-dingley/10 pt-2 flex justify-between">
-            <span>INDEX</span>
+          class="w-1/2 h-full bg-paper-bg rounded-l-xl shadow-lift p-8 flex flex-col justify-between select-text z-0 border border-pine-tree/10">
+          <div id="left-base-content" class="space-y-6"></div>
+          <div class="text-xs text-dingley select-none border-t border-pine-tree/10 pt-2 flex justify-between">
+            <span>Index</span>
             <span></span>
           </div>
         </div>
 
-        <!-- RIGHT PAGE (Static Base: Lessons Learned) -->
+        <!-- Right page (static base: last lessons page) -->
         <div
-          class="w-1/2 h-full bg-paper-bg rounded-r-lg shadow-xl p-8 flex flex-col justify-between select-text z-0 border-r border-y border-dingley/10">
-          <div id="right-base-content" class="space-y-6">
-            <!-- Dynamically Loaded -->
-          </div>
-          <div
-            class="text-xs text-dingley font-semibold tracking-wide uppercase select-none border-t border-dingley/10 pt-2 flex justify-between">
+          class="w-1/2 h-full bg-paper-bg rounded-r-xl shadow-lift p-8 flex flex-col justify-between select-text z-0 border border-pine-tree/10">
+          <div id="right-base-content" class="space-y-6"></div>
+          <div class="text-xs text-dingley tabular-nums select-none border-t border-pine-tree/10 pt-2 flex justify-between">
             <span>Page 36</span>
-            <span>Lessons Learned</span>
+            <span>Lessons learned</span>
           </div>
         </div>
 
-        <!-- FLIPPABLE SHEETS CONTAINER -->
-        <div id="book-sheets-container" class="absolute inset-0 pointer-events-none transform-style-3d z-20">
-          <!-- Dynamically Loaded Sheets 1 to 8 -->
-        </div>
+        <!-- Flippable sheets -->
+        <div id="book-sheets-container" class="absolute inset-0 pointer-events-none transform-style-3d z-20"></div>
 
-        <!-- Binder Spine decoration -->
+        <!-- Binder spine -->
         <div
-          class="absolute left-1/2 top-0 bottom-0 w-6 -ml-3 bg-gradient-to-r from-paper-dark/70 via-paper-dark/30 to-paper-dark/70 z-30 flex flex-col justify-around py-6 pointer-events-none border-x border-dingley/5">
-          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto border-t border-pine-tree/10 shadow-inner"></div>
-          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto border-t border-pine-tree/10 shadow-inner"></div>
-          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto border-t border-pine-tree/10 shadow-inner"></div>
-          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto border-t border-pine-tree/10 shadow-inner"></div>
-          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto border-t border-pine-tree/10 shadow-inner"></div>
-          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto border-t border-pine-tree/10 shadow-inner"></div>
+          class="absolute left-1/2 top-0 bottom-0 w-6 -ml-3 bg-gradient-to-r from-paper-dark/70 via-paper-dark/30 to-paper-dark/70 z-30 flex flex-col justify-around py-6 pointer-events-none border-x border-pine-tree/5"
+          aria-hidden="true">
+          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto"></div>
+          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto"></div>
+          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto"></div>
+          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto"></div>
+          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto"></div>
+          <div class="w-1.5 h-6 rounded-full bg-dingley/30 mx-auto"></div>
         </div>
 
       </div>
     </div>
 
-    <!-- RESPONSIVE MOBILE NOTEBOOK LAYOUT (< 768px) -->
-    <div class="md:hidden w-full space-y-6 font-sans">
-      <!-- Statically renders selected project details stacked vertically inside parchment pages -->
-      <div class="bg-paper-bg border border-dingley/20 rounded-lg p-6 shadow-md space-y-6 select-text">
-        <div id="mobile-story" class="space-y-4">
-          <!-- Dynamically Loaded Story -->
+    <!-- MOBILE NOTEBOOK (< 768px) -->
+    <div class="md:hidden w-full space-y-4 font-sans">
+      <p class="font-hand text-xl text-copper-ink text-center">swipe the pages to switch projects</p>
+      <div id="mobile-journal" class="space-y-4">
+        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+          <div id="mobile-story"></div>
         </div>
-      </div>
-
-      <div class="bg-paper-bg border border-dingley/20 rounded-lg p-6 shadow-md space-y-6 select-text">
-        <div id="mobile-details" class="space-y-4">
-          <!-- Dynamically Loaded Details -->
+        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+          <div id="mobile-details"></div>
         </div>
-      </div>
-
-      <div class="bg-paper-bg border border-dingley/20 rounded-lg p-6 shadow-md space-y-6 select-text">
-        <div id="mobile-arch" class="space-y-4">
-          <!-- Dynamically Loaded Architecture -->
+        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+          <div id="mobile-arch"></div>
         </div>
-      </div>
-
-      <div class="bg-paper-bg border border-dingley/20 rounded-lg p-6 shadow-md space-y-6 select-text">
-        <div id="mobile-lessons" class="space-y-4">
-          <!-- Dynamically Loaded Lessons Learned -->
+        <div class="bg-paper-bg border border-pine-tree/10 rounded-xl p-6 shadow-lift select-text">
+          <div id="mobile-lessons"></div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- TIMELINE SECTION -->
-  <section id="timeline" class="reveal max-w-5xl mx-auto px-6 py-20 space-y-12">
+  <section id="timeline" class="reveal max-w-5xl w-full mx-auto px-6 py-20 md:py-24 space-y-12">
 
-    <!-- Header with tape sticker -->
-    <div class="text-center relative space-y-2 max-w-md mx-auto">
-      <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">My Journey</span>
-      <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree">Developer Timeline</h2>
-      <p class="text-sm text-kombu-green/70">A chronological log of my education, key milestones, and engineering
-        growth.</p>
+    <div class="text-center space-y-2 max-w-md mx-auto">
+      <span class="font-hand text-xl text-copper-ink">My journey</span>
+      <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Developer <span
+          class="ink">timeline<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+          </svg></span></h2>
+      <p class="text-sm text-kombu-green pt-2">A chronological log of my education, key milestones and engineering
+        growth</p>
     </div>
 
-    <!-- Alternating Curved Journey Path Timeline -->
-    <div class="relative select-text">
-      <!-- Mobile straight vertical line -->
-      <div class="md:hidden absolute left-[20px] top-0 bottom-0 w-0.5 border-l-2 border-dashed border-dingley/30 z-0">
-      </div>
+    <!-- Winding journey path; filled dots mark milestones already passed, copper ones are ongoing -->
+    <div id="timeline-path" class="relative pl-12 md:pl-0 space-y-6 md:space-y-0 select-text">
+      <!-- Mobile: pencil guide and the ink that traces it -->
+      <div class="md:hidden absolute left-[20px] top-0 bottom-0 border-l-2 border-dashed border-dingley/30" aria-hidden="true"></div>
+      <div id="tl-mobile-ink" class="md:hidden absolute left-[20px] top-0 bottom-0 w-0.5 bg-dingley origin-top"
+        style="transform: scaleY(0)" aria-hidden="true"></div>
 
-      <!-- Row 1: BSc IT (Left) & EduShield (Right) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative">
-        <!-- Left Column -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">2023–2026</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">BSc Information Technology</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Mumbai University &bull; CGPI 9.15</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Maintained strong academic performance throughout the degree program (Sem 6 GPA: 9.8) while building foundations in software engineering, databases, networking, and web development.</p>
-          </div>
+      <!-- Row 1: BSc IT & EduShield -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">2023–2026</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">BSc Information Technology</h3>
+            <p class="text-sm text-copper-ink">Mumbai University · CGPI 9.15</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Maintained strong academic performance throughout the degree program (semester 6 GPA: 9.8) while building foundations in software engineering, databases, networking and web development.</p>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
           </svg>
-          <!-- Milestone 1 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-          <!-- Milestone 2 -->
-          <div
-            class="absolute left-3/4 top-[75%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
+          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
+          <span class="tl-dot absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
         </div>
-
-        <!-- Right Column -->
-        <div class="col-start-1 md:col-start-3 flex justify-start pl-0 md:pl-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- AI Sticker -->
-            <div
-              class="absolute -top-3 -right-3 w-8 h-8 bg-pine-tree text-brandy border border-brandy/20 rounded-lg flex items-center justify-center shadow-sm rotate-12 z-20 select-none pointer-events-none text-[9px] font-bold font-sans">
-              AI</div>
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">2025–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">EduShield</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">AI Academic Integrity Platform</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Designed and developed a full-stack academic integrity platform enabling classroom management, assignment workflows, AWS S3 document storage, plagiarism detection, and AI-generated content auditing.</p>
-          </div>
+        <div class="flex md:justify-start md:pl-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">2025–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">EduShield</h3>
+            <p class="text-sm text-copper-ink">AI academic integrity platform</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Designed and developed a full-stack academic integrity platform enabling classroom management, assignment workflows, AWS S3 document storage, plagiarism detection and AI-generated content auditing.</p>
+          </article>
         </div>
       </div>
 
-      <!-- Row 2: CS50x (Left) & Hack@Skill (Right) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative mt-6 md:mt-0">
-        <!-- Left Column -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Apr–Jun 2026</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">CS50x: Introduction to Computer Science</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Harvard University (Online)</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Strengthened problem-solving skills through C, Python, SQL, algorithms, memory management, and systems-level programming concepts.</p>
-          </div>
+      <!-- Row 2: CS50x & Hack@Skill -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">Apr–Jun 2026</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">CS50x: Introduction to Computer Science</h3>
+            <p class="text-sm text-copper-ink">Harvard University (online)</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Strengthened problem-solving skills through C, Python, SQL, algorithms, memory management and systems-level programming concepts.</p>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
           </svg>
-          <!-- Milestone 3 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-          <!-- Milestone 4 -->
-          <div
-            class="absolute left-3/4 top-[75%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
+          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
+          <span class="tl-dot absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
         </div>
-
-        <!-- Right Column -->
-        <div class="col-start-1 md:col-start-3 flex justify-start pl-0 md:pl-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Apr 2026</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">Hack@Skill Hackathon</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Google Solution Challenge &bull; Two-Member Team</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Collaborated under strict time constraints to rapidly prototype community support and volunteer coordination features.</p>
-          </div>
+        <div class="flex md:justify-start md:pl-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">Apr 2026</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Hack@Skill Hackathon</h3>
+            <p class="text-sm text-copper-ink">Google Solution Challenge · Two-member team</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Collaborated under strict time constraints to rapidly prototype community support and volunteer coordination features.</p>
+          </article>
         </div>
       </div>
 
-      <!-- Row 3: SevaSetu (Left) & Stock Analysis (Right) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative mt-6 md:mt-0">
-        <!-- Left Column -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Apr 2026</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">SevaSetu</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Community Relief Platform</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Built volunteer coordination workflows and Firebase-powered synchronization systems for resource allocation and crisis support routing.</p>
-          </div>
+      <!-- Row 3: SevaSetu & Stock Analysis -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">Apr 2026</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">SevaSetu</h3>
+            <p class="text-sm text-copper-ink">Community relief platform</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Built volunteer coordination workflows and Firebase-powered synchronization systems for resource allocation and crisis support routing.</p>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
           </svg>
-          <!-- Milestone 5 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-          <!-- Milestone 6 -->
-          <div
-            class="absolute left-3/4 top-[75%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
+          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
+          <span class="tl-dot absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
         </div>
-
-        <!-- Right Column -->
-        <div class="col-start-1 md:col-start-3 flex justify-start pl-0 md:pl-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- Chart sticker -->
-            <div
-              class="absolute -top-3 -right-3 w-8 h-8 bg-paper-dark border border-dingley/20 rounded-full flex items-center justify-center shadow-sm -rotate-6 z-20 select-none pointer-events-none text-pale-copper">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.94" />
-              </svg>
-            </div>
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">May 2026–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">Stock Analysis</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Market Intelligence Dashboard</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Developed a stock analysis platform integrating financial APIs, technical indicators, authentication workflows, and interactive visualization dashboards.</p>
-          </div>
+        <div class="flex md:justify-start md:pl-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">May 2026–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Stock Analysis</h3>
+            <p class="text-sm text-copper-ink">Market intelligence dashboard</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Developed a stock analysis platform integrating financial APIs, technical indicators, authentication workflows and interactive visualization dashboards.</p>
+          </article>
         </div>
       </div>
 
-      <!-- Row 4: NoteBloom (Left) & FilmFare (Right) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative mt-6 md:mt-0">
-        <!-- Left Column -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- Notebook sticker -->
-            <div
-              class="absolute -top-3 -right-3 w-8 h-8 bg-brandy text-pine-tree border border-pine-tree/20 flex items-center justify-center rounded shadow-sm rotate-6 z-20 text-[10px] font-bold font-hand select-none pointer-events-none">
-              NOTE</div>
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">May 2026–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">NoteBloom</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Digital Study Journal</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Created a Progressive Web Application (PWA) focused on note-taking, screenshot organization, local-first storage, and customizable notebook experiences.</p>
-          </div>
+      <!-- Row 4: NoteBloom & FilmFare -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-dot-m md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">May 2026–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">NoteBloom</h3>
+            <p class="text-sm text-copper-ink">Digital study journal</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Created a progressive web app (PWA) focused on note-taking, screenshot organization, local-first storage and customizable notebook experiences.</p>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
           </svg>
-          <!-- Milestone 7 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#8fbc8f] z-10 shadow-sm">
-          </div>
-          <!-- Milestone 8 -->
-          <div
-            class="absolute left-3/4 top-[75%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
+          <span class="tl-dot absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
+          <span class="tl-dot tl-now absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
         </div>
-
-        <!-- Right Column (FilmFare - Highlighted) -->
-        <div class="col-start-1 md:col-start-3 flex justify-start pl-0 md:pl-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border-2 border-pale-copper shadow-[0_0_15px_rgba(206,136,74,0.25)] p-4 rounded hover:shadow-[0_0_20px_rgba(206,136,74,0.35)] transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- Custom New Sticker -->
-            <div
-              class="absolute -top-3 -right-3 w-10 h-8 bg-pale-copper text-paper-bg border border-pale-copper/20 rounded flex items-center justify-center shadow-sm -rotate-6 z-20 select-none pointer-events-none text-[8px] font-bold uppercase tracking-wider">
-              NEW</div>
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Jun 2026–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">FilmFare</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Retro Digital Photobooth</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Built a browser-based photobooth experience using React, Fabric.js, WebRTC, and Canvas APIs featuring Polaroid, Digicam, and Film Strip layouts, interactive stickers, and high-resolution exports.</p>
-            <a href="https://sammmiksha.github.io/FlimFare/" target="_blank" class="text-[11px] font-bold text-pale-copper hover:text-pine-tree transition-colors duration-150 inline-block mt-2">Live Site &rarr;</a>
-          </div>
+        <div class="flex md:justify-start md:pl-8 relative">
+          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">FilmFare</h3>
+            <p class="text-sm text-copper-ink">Retro digital photobooth</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Built a browser-based photobooth experience using React, Fabric.js, WebRTC and Canvas APIs featuring Polaroid, Digicam and Film Strip layouts, interactive stickers and high-resolution exports.</p>
+            <a href="https://sammmiksha.github.io/FlimFare/" target="_blank" rel="noopener"
+              class="inline-block mt-3 text-sm font-medium text-copper-ink hover:text-pine-tree transition-colors duration-150">Live site →</a>
+          </article>
         </div>
       </div>
 
-      <!-- Row 5: PostMortem-AI (Left) & NLP Journey (Right) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative mt-6 md:mt-0">
-        <!-- Left Column (PostMortem-AI - Highlighted) -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border-2 border-pale-copper shadow-[0_0_15px_rgba(206,136,74,0.25)] p-4 rounded hover:shadow-[0_0_20px_rgba(206,136,74,0.35)] transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- Custom New Sticker -->
-            <div
-              class="absolute -top-3 -right-3 w-10 h-8 bg-pine-tree text-brandy border border-brandy/20 rounded flex items-center justify-center shadow-sm rotate-6 z-20 select-none pointer-events-none text-[8px] font-bold uppercase tracking-wider">
-              NEW</div>
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Jun 2026–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">PostMortem-AI</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Incident Intelligence Engine</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Building an AI-powered platform that transforms raw incident reports into structured postmortems, root cause analysis, timelines, impact assessments, and operational recommendations.</p>
-          </div>
+      <!-- Row 5: PostMortem-AI & NLP journey -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">PostMortem-AI</h3>
+            <p class="text-sm text-copper-ink">Incident intelligence engine</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Building an AI-powered platform that transforms raw incident reports into structured postmortems, root cause analysis, timelines, impact assessments and operational recommendations.</p>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
           </svg>
-          <!-- Milestone 9 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-          <!-- Milestone 10 -->
-          <div
-            class="absolute left-3/4 top-[75%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
+          <span class="tl-dot tl-now absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
+          <span class="tl-dot tl-now absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
         </div>
-
-        <!-- Right Column -->
-        <div class="col-start-1 md:col-start-3 flex justify-start pl-0 md:pl-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- Coffee sticker -->
-            <img src="assets/coffee.png" alt="coffee cup sticker"
-              class="absolute -top-4 -right-4 w-10 h-10 select-none pointer-events-none z-20">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Jun 2026–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">NLP Engineering Journey</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Natural Language Processing &amp; LLM Systems</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Actively studying NLP pipelines, embeddings, tokenization, retrieval systems, prompt engineering, and applied machine learning workflows.</p>
-          </div>
+        <div class="flex md:justify-start md:pl-8 relative">
+          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <img src="assets/coffee.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+              class="sticker absolute -top-4 -right-4 w-10 h-10 z-20">
+            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">NLP engineering journey</h3>
+            <p class="text-sm text-copper-ink">Natural language processing and LLM systems</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Actively studying NLP pipelines, embeddings, tokenization, retrieval systems, prompt engineering and applied machine learning workflows.</p>
+          </article>
         </div>
       </div>
 
-      <!-- Row 6: Open Source (Left) & Google ML (Right) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative mt-6 md:mt-0">
-        <!-- Left Column -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <!-- Disco ball sticker -->
-            <img src="assets/discoball.png" alt="disco ball sticker"
-              class="absolute -top-6 -right-6 w-14 h-14 select-none pointer-events-none z-20 animate-[spin_25s_linear_infinite]">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Jun 2026–Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">Open Source Contributions</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">GitHub PRs &amp; Community Development</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Contributing bug fixes, feature enhancements, issue resolutions, testing improvements, and documentation updates across open-source repositories.</p>
-          </div>
+      <!-- Row 6: Open source & Google ML -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <img src="assets/discoball.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+              class="sticker absolute -top-6 -right-6 w-14 h-14 z-20">
+            <p class="text-xs text-dingley tabular-nums">Jun 2026–Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Open source contributions</h3>
+            <p class="text-sm text-copper-ink">GitHub PRs and community development</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Contributing bug fixes, feature enhancements, issue resolutions, testing improvements and documentation updates across open-source repositories.</p>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
+            <path class="tl-ink" pathLength="1" d="M 40 0 C 40 20, 20 20, 20 40 C 20 60, 60 60, 60 120 C 60 140, 40 140, 40 160" />
           </svg>
-          <!-- Milestone 11 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-          <!-- Milestone 12 -->
-          <div
-            class="absolute left-3/4 top-[75%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
+          <span class="tl-dot tl-now absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2" data-at="0.25"></span>
+          <span class="tl-dot tl-now absolute left-3/4 top-3/4 -translate-x-1/2 -translate-y-1/2" data-at="0.75"></span>
         </div>
-
-        <!-- Right Column -->
-        <div class="col-start-1 md:col-start-3 flex justify-start pl-0 md:pl-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-[#5d5a45] bg-[#d8b08c] z-10 shadow-sm animate-pulse-circle">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dingley/20 p-4 rounded shadow-sm hover:shadow transition-shadow duration-200 w-full max-w-sm relative mt-6 md:mt-0">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Present</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">Google Machine Learning Crash Course</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">In Progress &bull; Google</p>
-            <p class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium">Developing practical knowledge of regression models, neural networks, model evaluation, feature engineering, and machine learning fundamentals.</p>
-          </div>
+        <div class="flex md:justify-start md:pl-8 relative">
+          <span class="tl-dot tl-dot-m tl-now md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-pine-tree/10 p-5 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150 relative">
+            <p class="text-xs text-dingley tabular-nums">Present</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">Google Machine Learning Crash Course</h3>
+            <p class="text-sm text-copper-ink">In progress · Google</p>
+            <p class="text-sm text-kombu-green leading-relaxed mt-2">Developing practical knowledge of regression models, neural networks, model evaluation, feature engineering and machine learning fundamentals.</p>
+          </article>
         </div>
       </div>
 
-      <!-- Row 7: Future (Left) -->
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] items-center relative mt-6 md:mt-0">
-        <!-- Left Column -->
-        <div class="col-start-1 md:col-start-1 flex justify-end pr-0 md:pr-8 relative">
-          <!-- Mobile Circle -->
-          <div
-            class="absolute left-[-29px] top-[24px] md:hidden w-[18px] h-[18px] rounded-full border-[3px] border-dashed border-[#5d5a45] bg-transparent z-10 shadow-sm">
-          </div>
-
-          <!-- Card content -->
-          <div
-            class="bg-paper-bg border border-dashed border-dingley/40 p-4 rounded shadow-sm w-full max-w-sm relative mt-6 md:mt-0">
-            <span class="font-serif font-bold text-dingley text-xs tracking-wide block mb-1">Future</span>
-            <h3 class="font-serif text-base font-bold text-pine-tree">What's Next?</h3>
-            <p class="text-[10px] md:text-xs text-pale-copper font-semibold">Upcoming Engineering Goals</p>
-            <ul class="text-xs text-kombu-green/80 mt-1.5 leading-relaxed font-medium list-disc list-inside space-y-0.5">
-              <li>Advanced NLP &amp; Retrieval-Augmented Generation (RAG)</li>
-              <li>Distributed Systems Fundamentals</li>
-              <li>Production Cloud Architecture</li>
-              <li>MLOps &amp; AI Deployment Workflows</li>
-              <li>Large Scale Backend Engineering</li>
-              <li>AI Infrastructure &amp; Platform Development</li>
+      <!-- Row 7: What's next -->
+      <div class="tl-row grid grid-cols-1 md:grid-cols-[1fr_80px_1fr] gap-6 md:gap-0 items-center relative">
+        <div class="flex md:justify-end md:pr-8 relative">
+          <span class="tl-dot tl-future md:hidden absolute -left-9 top-6"></span>
+          <article class="w-full max-w-sm bg-paper-bg border border-dashed border-dingley/40 p-5 rounded-xl relative">
+            <p class="text-xs text-dingley">Future</p>
+            <h3 class="font-serif text-lg font-medium text-pine-tree mt-1">What's next</h3>
+            <p class="text-sm text-copper-ink">Upcoming engineering goals</p>
+            <ul class="text-sm text-kombu-green leading-relaxed mt-2 list-disc list-inside space-y-0.5">
+              <li>Advanced NLP and retrieval-augmented generation (RAG)</li>
+              <li>Distributed systems fundamentals</li>
+              <li>Production cloud architecture</li>
+              <li>MLOps and AI deployment workflows</li>
+              <li>Large-scale backend engineering</li>
+              <li>AI infrastructure and platform development</li>
             </ul>
-          </div>
+          </article>
         </div>
-
-        <!-- Center Column -->
-        <div class="hidden md:flex col-start-2 relative w-full h-full min-h-[160px] items-center justify-center">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none fill-none stroke-dingley/30 z-0"
-            viewBox="0 0 80 160" preserveAspectRatio="none" stroke-width="2.5" stroke-dasharray="6 6">
-            <path d="M 40 0 C 40 20, 20 20, 20 40" />
+        <div class="tl-center hidden md:flex relative w-full h-full min-h-[160px] items-center justify-center" aria-hidden="true">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 80 160" preserveAspectRatio="none">
+            <path class="tl-guide" d="M 40 0 C 40 20, 20 20, 20 40" />
           </svg>
-          <!-- Milestone 13 -->
-          <div
-            class="absolute left-1/4 top-[25%] -translate-x-1/2 -translate-y-1/2 w-[18px] h-[18px] rounded-full border-[3px] border-dashed border-[#5d5a45] bg-transparent z-10 shadow-sm">
-          </div>
+          <span class="tl-dot tl-future absolute left-1/4 top-1/4 -translate-x-1/2 -translate-y-1/2"></span>
         </div>
-
-        <!-- Right Column (Empty) -->
-        <div class="hidden md:block col-start-3"></div>
+        <div class="hidden md:block"></div>
       </div>
 
     </div>
   </section>
 
   <!-- DEVELOPER ACTIVITY SECTION -->
-  <section id="developer-activity"
-    class="reveal w-full bg-paper-dark border-y border-dingley/20 py-20 px-6 relative overflow-hidden">
-    <!-- Headset sticker top right (scaled to 70px) -->
-    <img src="assets/headset.png" alt="headset focus sticker"
-      class="absolute top-4 right-6 w-[90px] h-auto opacity-80 select-none pointer-events-none">
-    <!-- Coffee sticker bottom left (scaled to 70px) -->
-    <img src="assets/coffee.png" alt="coffee cup sticker"
-      class="absolute bottom-4 left-6 w-[100px] h-auto opacity-80 select-none pointer-events-none">
-    <!-- Sun sticker (scaled to 500px/650px, behind frame glow) -->
-    <img src="assets/sun.png" alt="sun glow" class="absolute
-  top-[120px]
-  right-[250px]
-  w-[100px]
-  opacity-70
-  z-0
-  pointer-events-none
-  select-none">
+  <section id="developer-activity" class="reveal w-full bg-paper-dark border-y border-pine-tree/10 py-20 md:py-24 px-6 relative">
+    <img src="assets/headset.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+      class="sticker absolute top-4 right-6 w-[88px] h-auto opacity-80 z-10">
+    <img src="assets/coffee.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+      class="sticker absolute bottom-4 left-6 w-24 h-auto opacity-80 z-10">
+    <img src="assets/sun.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+      class="sticker hidden md:block absolute top-[120px] right-[248px] w-24 opacity-70 z-10">
 
     <div class="max-w-4xl mx-auto space-y-12">
 
-      <!-- Headers -->
       <div class="text-center space-y-2">
-        <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">Active Logging</span>
-        <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree">Developer Activity</h2>
-        <p class="text-sm text-kombu-green/70">A textual status log kept to capture current engineering focus.</p>
+        <span class="font-hand text-xl text-copper-ink">Right now</span>
+        <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Developer <span
+            class="ink">activity<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+            </svg></span></h2>
+        <p class="text-sm text-kombu-green pt-2">What I'm exploring, working on and learning</p>
       </div>
 
-      <!-- Grid Logs -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 select-text">
-
-        <!-- Log 1: Exploring -->
-        <div class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm space-y-4">
-          <h3
-            class="font-serif text-lg font-bold text-pine-tree border-b border-dingley/20 pb-2 flex items-center justify-between">
-            <span>Currently Exploring</span>
-            <span class="text-pale-copper">✦</span>
-          </h3>
-          <ul class="space-y-3 text-sm text-kombu-green/90 font-medium">
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>NLP Engineering</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>LLM Applications</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>Open Source Contributions</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>Backend Architecture</span>
-            </li>
+        <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-4">
+          <h3 class="font-serif text-lg font-medium text-pine-tree border-b border-pine-tree/10 pb-2">Currently exploring</h3>
+          <ul class="space-y-3 text-sm text-kombu-green">
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>NLP engineering</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>LLM applications</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>Open source contributions</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>Backend architecture</li>
           </ul>
-        </div>
-
-        <!-- Log 2: Recent Work -->
-        <div class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm space-y-4">
-          <h3
-            class="font-serif text-lg font-bold text-pine-tree border-b border-dingley/20 pb-2 flex items-center justify-between">
-            <span>Recent Work</span>
-            <span class="text-pale-copper">✦</span>
-          </h3>
-          <ul class="space-y-3 text-sm text-kombu-green/90 font-medium">
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>EduShield Enhancements</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>NoteBloom v2 UI Refactor</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>GitHub Commit Contributions</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>Relational Schema Updates</span>
-            </li>
+        </article>
+        <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-4">
+          <h3 class="font-serif text-lg font-medium text-pine-tree border-b border-pine-tree/10 pb-2">Recent work</h3>
+          <ul class="space-y-3 text-sm text-kombu-green">
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>EduShield enhancements</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>NoteBloom v2 UI refactor</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>GitHub commit contributions</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>Relational schema updates</li>
           </ul>
-        </div>
-
-        <!-- Log 3: Learning Journey -->
-        <div class="bg-paper-bg border border-dingley/20 p-6 rounded-lg shadow-sm space-y-4">
-          <h3
-            class="font-serif text-lg font-bold text-pine-tree border-b border-dingley/20 pb-2 flex items-center justify-between">
-            <span>Learning Journey</span>
-            <span class="text-pale-copper">✦</span>
-          </h3>
-          <ul class="space-y-3 text-sm text-kombu-green/90 font-medium">
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>FastAPI Endpoints</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>AI Classifier Systems</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>Cloud Storage Lifecycles</span>
-            </li>
-            <li class="flex items-start">
-              <span class="text-pale-copper mr-2">&bull;</span>
-              <span>PostgreSQL Optimization</span>
-            </li>
+        </article>
+        <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper space-y-4">
+          <h3 class="font-serif text-lg font-medium text-pine-tree border-b border-pine-tree/10 pb-2">Learning journey</h3>
+          <ul class="space-y-3 text-sm text-kombu-green">
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>FastAPI endpoints</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>AI classifier systems</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>Cloud storage lifecycles</li>
+            <li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-pale-copper shrink-0"></span>PostgreSQL optimization</li>
           </ul>
-        </div>
-
+        </article>
       </div>
-
     </div>
   </section>
 
   <!-- ENGINEERING PRINCIPLES SECTION -->
-  <section id="principles" class="reveal max-w-5xl mx-auto px-6 py-20 space-y-12">
+  <section id="principles" class="reveal max-w-5xl w-full mx-auto px-6 py-20 md:py-24 space-y-12">
     <div class="text-center space-y-2">
-      <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">How I Work</span>
-      <h2 class="font-serif text-4xl md:text-5xl font-bold tracking-tight text-pine-tree">Engineering Principles</h2>
-      <p class="text-sm text-kombu-green/70 max-w-sm mx-auto">Core guidelines I follow when architecting and building
-        software.</p>
+      <span class="font-hand text-xl text-copper-ink">How I work</span>
+      <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Engineering <span
+          class="ink">principles<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+          </svg></span></h2>
+      <p class="text-sm text-kombu-green max-w-sm mx-auto pt-2">Guidelines I follow when designing and building software</p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 select-text">
-
-      <!-- Principle 1 -->
-      <div
-        class="bg-paper-bg border border-dingley/20 p-6 rounded shadow-sm hover:shadow transition-shadow duration-200">
-        <h3 class="font-serif text-lg font-bold text-pine-tree mb-2 border-b border-dingley/20 pb-2">Clean APIs</h3>
-        <p class="text-xs text-kombu-green/80 leading-relaxed font-medium">
+      <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+        <h3 class="font-serif text-lg font-medium text-pine-tree mb-3 border-b border-pine-tree/10 pb-2">Clean APIs</h3>
+        <p class="text-sm text-kombu-green leading-relaxed">
           Designing self-documenting, type-safe REST endpoints that make frontend integrations smooth and intuitive.
         </p>
-      </div>
-
-      <!-- Principle 2 -->
-      <div
-        class="bg-paper-bg border border-dingley/20 p-6 rounded shadow-sm hover:shadow transition-shadow duration-200">
-        <h3 class="font-serif text-lg font-bold text-pine-tree mb-2 border-b border-dingley/20 pb-2">Scalable Systems
-        </h3>
-        <p class="text-xs text-kombu-green/80 leading-relaxed font-medium">
-          Optimizing relational database schemas, query indexing, and backend caching routines to handle active traffic
+      </article>
+      <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+        <h3 class="font-serif text-lg font-medium text-pine-tree mb-3 border-b border-pine-tree/10 pb-2">Scalable systems</h3>
+        <p class="text-sm text-kombu-green leading-relaxed">
+          Optimizing relational database schemas, query indexing and backend caching routines to handle active traffic
           load.
         </p>
-      </div>
-
-      <!-- Principle 3 -->
-      <div
-        class="bg-paper-bg border border-dingley/20 p-6 rounded shadow-sm hover:shadow transition-shadow duration-200">
-        <h3 class="font-serif text-lg font-bold text-pine-tree mb-2 border-b border-dingley/20 pb-2">User-Focused</h3>
-        <p class="text-xs text-kombu-green/80 leading-relaxed font-medium">
-          Framing UI features for speed, utility, and lightweight load metrics, prioritizing direct problem-solving.
+      </article>
+      <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+        <h3 class="font-serif text-lg font-medium text-pine-tree mb-3 border-b border-pine-tree/10 pb-2">User-focused</h3>
+        <p class="text-sm text-kombu-green leading-relaxed">
+          Framing UI features for speed, utility and lightweight load metrics, prioritizing direct problem-solving.
         </p>
-      </div>
-
-      <!-- Principle 4 -->
-      <div
-        class="bg-paper-bg border border-dingley/20 p-6 rounded shadow-sm hover:shadow transition-shadow duration-200">
-        <h3 class="font-serif text-lg font-bold text-pine-tree mb-2 border-b border-dingley/20 pb-2">Deep Learning</h3>
-        <p class="text-xs text-kombu-green/80 leading-relaxed font-medium">
-          Seeking a deep, fundamental domain understanding of machine learning algorithms, cloud pipelines, and systems
-          code.
+      </article>
+      <article class="bg-paper-bg border border-pine-tree/10 p-6 rounded-xl shadow-paper hover:border-pine-tree/20 transition-colors duration-150">
+        <h3 class="font-serif text-lg font-medium text-pine-tree mb-3 border-b border-pine-tree/10 pb-2">Learn deeply</h3>
+        <p class="text-sm text-kombu-green leading-relaxed">
+          Seeking a deep, fundamental understanding of machine learning algorithms, cloud pipelines and systems code.
         </p>
-      </div>
-
+      </article>
     </div>
   </section>
 
   <!-- CONTACT SECTION -->
-  <section id="contact" class="reveal max-w-2xl mx-auto px-6 py-20">
+  <section id="contact" class="reveal max-w-2xl w-full mx-auto px-6 py-20 md:py-24">
 
-    <!-- Letter Envelope Frame -->
-    <div class="bg-paper-bg border border-dingley/30 p-6 md:p-12 rounded-lg shadow-xl relative select-text">
-      <!-- Coffee cup sticker (top left corner) -->
-      <img src="assets/coffee.png" alt="coffee cup"
-        class="absolute -top-6 -left-8 w-20 h-auto select-none pointer-events-none z-20 md:block hidden">
-
-      <!-- Vintage stamp SVG sticker top right -->
-      <div class="absolute top-6 right-6 text-pale-copper/45 select-none hidden sm:block">
+    <!-- Letter -->
+    <div class="bg-paper-bg border border-pine-tree/15 p-6 md:p-12 rounded-2xl shadow-lift relative select-text">
+      <!-- Vintage stamp -->
+      <div class="absolute top-6 right-6 text-pale-copper/45 select-none hidden sm:block" aria-hidden="true">
         <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 100 100">
           <rect x="15" y="15" width="70" height="70" fill="none" stroke="currentColor" stroke-width="4"
             stroke-dasharray="4,4" />
@@ -1430,44 +1255,59 @@
 
       <div class="space-y-6">
         <div class="space-y-2">
-          <span class="font-hand text-lg text-pale-copper tracking-wider font-semibold">Get In Touch</span>
-          <h3 class="font-serif text-3xl font-bold tracking-tight text-pine-tree">
-            Interested in collaborating?
-          </h3>
+          <span class="font-hand text-xl text-copper-ink">Get in touch</span>
+          <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-pine-tree">
+            Interested in <span class="ink">collaborating<svg viewBox="0 0 200 12" preserveAspectRatio="none"
+                aria-hidden="true">
+                <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
+              </svg></span>?
+          </h2>
         </div>
 
-        <p class="text-sm md:text-base text-kombu-green/95 leading-relaxed">
-          I'm always open to discussing software engineering, AI systems, backend development, and open-source projects.
-          Drop me an email or check my networks below.
+        <p class="text-base text-kombu-green leading-relaxed">
+          I'm always open to discussing software engineering, AI systems, backend development and open-source projects.
+          Drop me an email or find me on the networks below.
         </p>
 
-        <!-- Stamped buttons for networks -->
-        <div class="flex flex-col space-y-3 border-t border-dingley/20 pt-6">
+        <div class="flex flex-col gap-3 border-t border-pine-tree/10 pt-6">
           <a href="mailto:patilsamiksha179@gmail.com"
-            class="flex items-center space-x-3 text-sm font-semibold text-pine-tree hover:text-pale-copper transition-colors duration-150">
-            <span class="text-pale-copper">📧</span>
-            <span>patilsamiksha179@gmail.com</span>
+            class="inline-flex items-center gap-2.5 self-start text-sm font-medium text-pine-tree hover:text-copper-ink transition-colors duration-150">
+            <svg class="w-[18px] h-[18px] shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            patilsamiksha179@gmail.com
           </a>
-          <a href="https://www.linkedin.com/in/sammmikshapatil" target="_blank"
-            class="flex items-center space-x-3 text-sm font-semibold text-pine-tree hover:text-pale-copper transition-colors duration-150">
-            <span class="text-pale-copper">💼</span>
-            <span>linkedin.com/in/sammmikshapatil</span>
+          <a href="https://www.linkedin.com/in/sammmikshapatil" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-2.5 self-start text-sm font-medium text-pine-tree hover:text-copper-ink transition-colors duration-150">
+            <svg class="w-[18px] h-[18px] shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+              <rect width="4" height="12" x="2" y="9" />
+              <circle cx="4" cy="4" r="2" />
+            </svg>
+            linkedin.com/in/sammmikshapatil
           </a>
-          <a href="https://github.com/sammmiksha" target="_blank"
-            class="flex items-center space-x-3 text-sm font-semibold text-pine-tree hover:text-pale-copper transition-colors duration-150">
-            <span class="text-pale-copper">🐙</span>
-            <span>github.com/sammmiksha</span>
+          <a href="https://github.com/sammmiksha" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-2.5 self-start text-sm font-medium text-pine-tree hover:text-copper-ink transition-colors duration-150">
+            <svg class="w-[18px] h-[18px] shrink-0 text-dingley" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
+            github.com/sammmiksha
           </a>
         </div>
 
-        <!-- Signature area -->
-        <div class="pt-6 border-t border-dingley/20 flex justify-between items-center select-none relative">
-          <span class="text-xs text-dingley uppercase font-bold tracking-wide">Mumbai, India</span>
-          <div class="flex items-center space-x-1">
-            <span class="font-hand text-3xl text-pale-copper transform rotate-3">Samiksha Patil</span>
-            <!-- Silver star sticker near signature (scaled to 60px) -->
-            <img src="assets/sliverstar.png" alt="silver star sticker"
-              class="w-20 h-20 select-none  pointer-events-none">
+        <!-- Signature -->
+        <div class="pt-6 border-t border-pine-tree/10 flex justify-between items-center relative">
+          <span class="text-sm text-dingley select-none">Mumbai, India</span>
+          <div class="flex items-center gap-1">
+            <span class="signature font-hand text-4xl text-copper-ink rotate-3 select-none">Samiksha Patil</span>
+            <img src="assets/sliverstar.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
+              class="sticker relative w-20 h-20">
           </div>
         </div>
       </div>
@@ -1475,12 +1315,12 @@
   </section>
 
   <!-- FOOTER -->
-  <footer class="w-full bg-paper-dark border-t border-dingley/20 py-8 px-6 text-center select-text">
+  <footer class="w-full bg-paper-dark border-t border-pine-tree/10 py-8 px-6 text-center select-text">
     <div
-      class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold text-kombu-green/70">
-      <div class="font-serif text-sm font-bold text-pine-tree">samiksha<span>✦</span></div>
-      <div>Made with focus &amp; high-quality tea 🍵</div>
-      <div>&copy; 2026 Samiksha Patil &bull; All Rights Reserved</div>
+      class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-dingley">
+      <div class="font-serif text-sm font-medium text-pine-tree">samiksha<span class="text-copper-ink">.patil</span></div>
+      <div>Made with focus and good tea</div>
+      <div>© 2026 Samiksha Patil</div>
     </div>
   </footer>
 
@@ -1778,243 +1618,215 @@
       }
     };
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const FLIP_MS = 800;
+
     let isTransitioning = false;
     const projectOrder = ['edushield','postmortem','filmfare','stockai','notebloom','sevasetu','kitchenoptima','auditplatform','desktoppet'];
     const TOTAL_SPREADS = projectOrder.length * 2;
     let currentSpread = 0;
- 
+    let mobileProject = projectOrder[0];
+
+    // ── Shared page pieces (book spreads and mobile cards render the same pages) ──
+    const labelCls = 'block text-xs font-medium text-copper-ink';
+    const fieldCls = 'block text-xs font-medium text-dingley';
+    const bodyCls = 'text-[13px] text-kombu-green leading-relaxed';
+    const primaryBtn = 'inline-flex items-center px-4 py-2 bg-pine-tree text-paper-bg rounded-lg text-xs font-medium hover:bg-kombu-green transition-[background-color,transform] duration-150 active:scale-[0.98]';
+    const secondaryBtn = 'inline-flex items-center px-4 py-2 bg-paper-bg border border-pine-tree/15 text-pine-tree rounded-lg text-xs font-medium hover:bg-paper-dark transition-[background-color,transform] duration-150 active:scale-[0.98]';
+
+    const bullet = (text) => `<li class="flex items-start gap-2 ${bodyCls}"><span class="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-pale-copper"></span><span>${text}</span></li>`;
+    const techTag = (t) => `<span class="bg-paper-dark border border-pine-tree/10 px-2 py-0.5 rounded-md text-xs text-pine-tree">${t}</span>`;
+    const roleTag = (r) => `<span class="bg-dingley/10 text-kombu-green px-2 py-0.5 rounded-md text-xs">${r}</span>`;
+    const pageFooter = (left, right) => `<div class="text-xs text-dingley tabular-nums select-none border-t border-pine-tree/10 pt-2 flex justify-between"><span>${left}</span><span>${right}</span></div>`;
+
+    function linkButtons(data) {
+      const live = data.demo !== '#' ? `<a href="${data.demo}" target="_blank" rel="noopener" class="${primaryBtn}">Live site</a>` : '';
+      return `${live}<a href="${data.github}" target="_blank" rel="noopener" class="${secondaryBtn}">GitHub</a>`;
+    }
+
     // ── Generate the book spreads dynamically on load ──
     function initBook() {
-      // 1. Generate Left Base Content (Cover / Title Page)
+      // 1. Left base: title page
       document.getElementById('left-base-content').innerHTML = `
-        <div class="space-y-6 flex flex-col justify-center items-center h-full text-center p-4">
-          <span class="text-pale-copper font-serif text-lg tracking-wider font-semibold">Engineering Journal</span>
-          <h2 class="font-serif text-4xl font-bold tracking-tight text-pine-tree leading-tight">
-            Samiksha Patil
-          </h2>
-          <div class="w-16 h-0.5 bg-dingley/40"></div>
-          <p class="font-hand text-2xl text-dingley max-w-xs leading-relaxed">
-            A developer's personal journal documenting projects, learning, and technical growth.
+        <div class="flex flex-col justify-center items-center h-full text-center gap-6 p-4">
+          <span class="font-hand text-2xl text-copper-ink">Engineering journal</span>
+          <h2 class="font-serif text-4xl font-medium tracking-tight text-pine-tree leading-tight">Samiksha Patil</h2>
+          <div class="w-16 h-px bg-pine-tree/20"></div>
+          <p class="font-hand text-2xl text-kombu-green max-w-xs leading-relaxed">
+            A developer's personal journal documenting projects, learning and technical growth
           </p>
-          <p class="text-[10px] text-kombu-green/60 tracking-wider uppercase font-semibold mt-4">
-            FastAPI Backend &bull; Full Stack &bull; AI Systems
-          </p>
+          <p class="text-xs text-dingley">FastAPI backend · Full stack · AI systems</p>
         </div>
       `;
- 
+
       // 2. Right base = last project's lessons page
       const n = projectOrder.length;
-      document.getElementById('right-base-content').innerHTML =
-        renderLessonsPage(projects[projectOrder[n - 1]], n * 4);
+      document.getElementById('right-base-content').innerHTML = renderLessonsPage(projects[projectOrder[n - 1]]);
 
       // 3. Generate all sheets
-      let sheetsHtml = renderSheet(1, renderIndexPage(), renderStoryPage(projects[projectOrder[0]], 1));
+      let sheetsHtml = renderSheet(1, renderIndexPage(), renderStoryPage(projects[projectOrder[0]]));
       for (let p = 0; p < n; p++) {
         const d = projects[projectOrder[p]];
-        sheetsHtml += renderSheet(2 * p + 2, renderDetailsPage(d, 4 * p + 2, 2 * p + 2), renderArchPage(d, 4 * p + 3, 2 * p + 1));
+        sheetsHtml += renderSheet(2 * p + 2, renderDetailsPage(d, 2 * p + 2), renderArchPage(d, 2 * p + 1));
         if (p < n - 1) {
-          sheetsHtml += renderSheet(2 * p + 3, renderLessonsPage(d, 4 * p + 4), renderStoryPage(projects[projectOrder[p + 1]], 4 * p + 5));
+          sheetsHtml += renderSheet(2 * p + 3, renderLessonsPage(d), renderStoryPage(projects[projectOrder[p + 1]]));
         }
       }
       document.getElementById('book-sheets-container').innerHTML = sheetsHtml;
- 
+
+      populateMobileLayout(projectOrder[0]);
       updateTabHighlights();
-      populateMobileLayout('edushield');
     }
 
     function renderSheet(index, frontHtml, backHtml) {
-      let frontLeftLabel = "";
-      let frontRightLabel = "";
-      if (index === 1) {
-        frontLeftLabel = "";
-        frontRightLabel = "PROJECT DIRECTORY";
-      } else {
-        frontLeftLabel = `Page ${index * 2 - 2}`;
-        frontRightLabel = (index % 2 === 0) ? "Engineering Details" : "Lessons Learned";
-      }
-
-      let backLeftLabel = (index % 2 === 1) ? "Story & Context" : "System Design";
-      let backRightLabel = `Page ${index * 2 - 1}`;
+      const frontLeft = index === 1 ? '' : `Page ${index * 2 - 2}`;
+      const frontRight = index === 1 ? 'Project directory' : (index % 2 === 0 ? 'Engineering details' : 'Lessons learned');
+      const backLeft = index % 2 === 1 ? 'Story and context' : 'System design';
+      const backRight = `Page ${index * 2 - 1}`;
 
       return `
-        <div id="sheet-${index}" class="sheet absolute top-0 right-0 w-1/2 h-full transform-origin-left transform-style-3d transition-transform duration-[800ms] select-text pointer-events-auto" style="--index: ${index}; z-index: ${45 - index};">
+        <div id="sheet-${index}" class="sheet absolute top-0 right-0 w-1/2 h-full transform-origin-left transform-style-3d select-text pointer-events-auto" style="z-index: ${45 - index};">
           <!-- FRONT SIDE -->
-          <div onclick="handlePageClick(event, 'next')" class="absolute inset-0 bg-paper-bg rounded-r-lg border-l border-dingley/20 shadow-xl p-8 backface-hidden flex flex-col justify-between border-y border-r border-dingley/10 cursor-e-resize">
-            <div class="absolute right-3 bottom-3 text-dingley/40 animate-pulse font-bold select-none pointer-events-none text-sm z-30">→</div>
+          <div onclick="handlePageClick(event, 'next')" class="absolute inset-0 bg-paper-bg rounded-r-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden flex flex-col justify-between cursor-e-resize">
+            <div class="curl curl-front"></div>
+            <span class="absolute right-3 bottom-3 text-sm text-dingley/60 select-none pointer-events-none" aria-hidden="true">→</span>
             ${frontHtml}
-            <div class="text-xs text-dingley font-semibold tracking-wide uppercase select-none border-t border-dingley/10 pt-2 flex justify-between">
-              <span>${frontLeftLabel}</span>
-              <span>${frontRightLabel}</span>
-            </div>
+            ${pageFooter(frontLeft, frontRight)}
           </div>
           <!-- BACK SIDE -->
-          <div onclick="handlePageClick(event, 'prev')" class="absolute inset-0 bg-paper-bg rounded-l-lg border-r border-dingley/20 shadow-xl p-8 backface-hidden rotateY-180 flex flex-col justify-between border-y border-l border-dingley/10 cursor-w-resize">
-            <div class="absolute left-3 bottom-3 text-dingley/40 animate-pulse font-bold select-none pointer-events-none text-sm z-30">←</div>
+          <div onclick="handlePageClick(event, 'prev')" class="absolute inset-0 bg-paper-bg rounded-l-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden rotateY-180 flex flex-col justify-between cursor-w-resize">
+            <div class="curl curl-back"></div>
+            <span class="absolute left-3 bottom-3 text-sm text-dingley/60 select-none pointer-events-none" aria-hidden="true">←</span>
             ${backHtml}
-            <div class="text-xs text-dingley font-semibold tracking-wide uppercase select-none border-t border-dingley/10 pt-2 flex justify-between">
-              <span>${backLeftLabel}</span>
-              <span>${backRightLabel}</span>
-            </div>
+            ${pageFooter(backLeft, backRight)}
           </div>
         </div>
       `;
     }
 
     function renderIndexPage() {
-      const indexItems = projectOrder.map((key, index) => {
-        const startPage = index * 4 + 1;
-        const endPage = startPage + 3;
+      const items = projectOrder.map((key, i) => {
+        const start = i * 4 + 1;
         return `
-          <button onclick="goToSpread(${index * 2 + 1})" class="w-full flex items-center justify-between text-left border-b border-dingley/20 pb-1.5 hover:text-pale-copper transition-colors duration-150">
-            <span class="font-serif font-bold text-xs">${index + 1}. ${projects[key].title}</span>
-            <span class="text-[10px] text-kombu-green/60">Page ${startPage} - ${endPage}</span>
+          <button onclick="goToSpread(${i * 2 + 1})" class="w-full flex items-center justify-between gap-4 text-left border-b border-pine-tree/10 py-1.5 text-pine-tree hover:text-copper-ink transition-colors duration-150">
+            <span class="font-serif text-sm"><span class="text-dingley tabular-nums mr-2">${i + 1}</span>${projects[key].title}</span>
+            <span class="text-xs text-dingley tabular-nums">Pages ${start}–${start + 3}</span>
           </button>
         `;
       }).join('');
 
       return `
-        <div class="space-y-6 flex flex-col justify-between h-full select-text">
+        <div class="flex flex-col justify-between h-full gap-6 select-text">
           <div class="space-y-4">
-            <span class="font-serif text-xs text-pale-copper tracking-wider font-semibold uppercase">Directory</span>
-            <h3 class="font-serif text-3xl font-bold text-pine-tree leading-tight">Project Index</h3>
-
-            <div class="space-y-1.5 pt-1 overflow-y-auto max-h-[300px] pr-1">
-              ${indexItems}
-            </div>
+            <span class="${labelCls}">Directory</span>
+            <h3 class="font-serif text-3xl font-medium text-pine-tree leading-tight">Project index</h3>
+            <div class="pt-1 overflow-y-auto max-h-[312px] pr-1">${items}</div>
           </div>
-
-          <div class="pt-2 flex border-t border-dingley/10">
-            <button onclick="goToSpread(1)" class="px-6 py-2 bg-pine-tree text-paper-bg rounded font-semibold text-xs hover:bg-kombu-green transition-all shadow-sm ml-auto">Browse Journal &rarr;</button>
+          <div class="pt-3 flex border-t border-pine-tree/10">
+            <button onclick="goToSpread(1)" class="${primaryBtn} ml-auto">Start reading →</button>
           </div>
         </div>
       `;
     }
 
-    function renderStoryPage(data, pageNum) {
+    function renderStoryPage(data) {
+      const field = (label, text) => `<div class="space-y-1"><span class="${fieldCls}">${label}</span><p class="${bodyCls}">${text}</p></div>`;
       return `
-        <div class="space-y-4">
-          <span class="font-serif text-xs text-pale-copper tracking-wider font-semibold uppercase">Project Story</span>
-          <h3 class="font-serif text-3xl font-bold text-pine-tree leading-tight">${data.title}</h3>
-          <p class="text-xs font-semibold text-dingley uppercase tracking-wider">${data.tagline}</p>
+        <div class="space-y-3">
+          <span class="${labelCls}">Project story</span>
+          <h3 class="font-serif text-3xl font-medium text-pine-tree leading-tight">${data.title}</h3>
+          <p class="text-sm text-dingley">${data.tagline}</p>
           <div class="space-y-3 pt-2">
-            <div class="space-y-1">
-              <span class="text-xs uppercase font-bold text-pine-tree/50">Problem</span>
-              <p class="text-xs text-kombu-green/90 leading-relaxed font-medium">${data.problem}</p>
-            </div>
-            <div class="space-y-1">
-              <span class="text-xs uppercase font-bold text-pine-tree/50">Solution</span>
-              <p class="text-xs text-kombu-green/90 leading-relaxed font-medium">${data.solution}</p>
-            </div>
-            <div class="space-y-1">
-              <span class="text-xs uppercase font-bold text-pine-tree/50">Impact</span>
-              <p class="text-xs text-kombu-green/90 leading-relaxed font-medium">${data.impact}</p>
-            </div>
+            ${field('Problem', data.problem)}
+            ${field('Solution', data.solution)}
+            ${field('Impact', data.impact)}
           </div>
         </div>
       `;
     }
 
-    function renderDetailsPage(data, pageNum, nextSpreadIndex) {
-      let techTags = data.techStack.map(t => `<span class="bg-paper-dark border border-dingley/20 px-2 py-0.5 rounded text-[10px] font-semibold text-pine-tree">${t}</span>`).join(' ');
-      let featList = data.features.map(f => `<li class="flex items-start text-xs text-kombu-green/90 font-medium"><span class="text-pale-copper mr-2">&bull;</span><span>${f}</span></li>`).join('');
-      let roleTags = data.roles.map(r => `<span class="bg-dingley/10 text-dingley px-2 py-0.5 rounded text-[10px] font-semibold">${r}</span>`).join(' ');
-
+    // nextSpread: spread that shows this project's architecture; null hides the link (mobile)
+    function renderDetailsPage(data, nextSpread = null) {
+      const archLink = nextSpread === null ? '' :
+        `<button onclick="goToSpread(${nextSpread})" class="ml-auto text-xs font-medium text-copper-ink hover:text-pine-tree transition-colors duration-150">Architecture →</button>`;
       return `
-        <div class="space-y-4 flex flex-col justify-between h-full">
+        <div class="flex flex-col justify-between h-full gap-4">
           <div class="space-y-3">
-            <span class="font-serif text-xs text-pale-copper tracking-wider font-semibold uppercase">Engineering Details</span>
-            <div class="flex flex-wrap gap-1.5 pt-1">${techTags}</div>
-            
+            <span class="${labelCls}">Engineering details</span>
+            <div class="flex flex-wrap gap-1.5">${data.techStack.map(techTag).join('')}</div>
             <div class="space-y-2 pt-2">
-              <span class="text-xs uppercase font-bold text-pine-tree/50">Key Features</span>
-              <ul class="space-y-1.5">${featList}</ul>
+              <span class="${fieldCls}">Key features</span>
+              <ul class="space-y-1.5">${data.features.map(bullet).join('')}</ul>
             </div>
           </div>
 
-          <div class="border-t border-dingley/10 pt-3 space-y-2">
-            <div class="grid grid-cols-2 gap-2 text-[11px] font-semibold text-kombu-green/90">
-              <div><span class="text-pine-tree/50 block text-[9px] uppercase">Built With</span>${data.builtWith}</div>
-              <div><span class="text-pine-tree/50 block text-[9px] uppercase">Feature count</span>${data.featuresCount}</div>
+          <div class="border-t border-pine-tree/10 pt-3 space-y-3">
+            <div class="grid grid-cols-2 gap-2 text-[13px] text-pine-tree">
+              <div><span class="${fieldCls}">Built with</span>${data.builtWith}</div>
+              <div><span class="${fieldCls}">Feature count</span>${data.featuresCount}</div>
             </div>
             <div>
-              <span class="text-pine-tree/50 block text-[9px] uppercase font-semibold mb-1">Key Developer Roles</span>
-              <div class="flex flex-wrap gap-1">${roleTags}</div>
+              <span class="${fieldCls} mb-1">Key developer roles</span>
+              <div class="flex flex-wrap gap-1">${data.roles.map(roleTag).join('')}</div>
             </div>
-            <div class="flex space-x-3 pt-2">
-              <a href="${data.github}" target="_blank" class="px-4 py-1.5 bg-pine-tree text-paper-bg rounded font-semibold text-xs hover:bg-kombu-green transition-all shadow-sm">GitHub</a>
-              ${data.demo !== '#' ? `<a href="${data.demo}" target="_blank" class="px-4 py-1.5 bg-pale-copper text-paper-bg rounded font-semibold text-xs hover:bg-[#b0745b] transition-all shadow-sm">Live Site</a>` : ''}
-              <button onclick="goToSpread(${nextSpreadIndex})" class="px-4 py-1.5 border border-dingley text-pine-tree rounded font-semibold text-xs hover:bg-paper-dark transition-all ml-auto">Read Architecture &rarr;</button>
+            <div class="flex items-center gap-2 pt-1">
+              ${linkButtons(data)}
+              ${archLink}
             </div>
           </div>
         </div>
       `;
     }
 
-    function renderArchPage(data, pageNum, prevSpreadIndex) {
-      let archFlow = data.architecture.map((a, idx) => {
-        let arrow = idx < data.architecture.length - 1 ? `<div class="text-center py-0.5 text-dingley/70 text-[10px] font-bold select-none">&darr;</div>` : '';
-        return `
-          <div class="flex flex-col items-center">
-            <div class="w-full bg-paper-dark border border-dingley/35 rounded py-1.5 px-3 text-center shadow-sm">
-              <div class="text-[11px] font-semibold text-pine-tree">${a}</div>
-            </div>
-            ${arrow}
-          </div>
-        `;
-      }).join('');
+    // prevSpread: spread to return to; null hides the back button (mobile)
+    function renderArchPage(data, prevSpread = null) {
+      const flow = data.architecture.map((a, i) => `
+        <div class="w-full bg-paper-dark border border-pine-tree/10 rounded-lg py-1.5 px-3 text-center text-xs text-pine-tree">${a}</div>
+        ${i < data.architecture.length - 1 ? '<div class="text-center text-xs leading-4 text-dingley select-none" aria-hidden="true">↓</div>' : ''}
+      `).join('');
+      const back = prevSpread === null ? '' : `
+        <div class="pt-3 border-t border-pine-tree/10 flex">
+          <button onclick="goToSpread(${prevSpread})" class="${secondaryBtn}">← Back</button>
+        </div>`;
 
       return `
-        <div class="space-y-3 flex flex-col justify-between h-full">
-          <div class="space-y-2 flex-grow">
-            <span class="font-serif text-xs text-pale-copper tracking-wider font-semibold uppercase">System Architecture</span>
-            <div class="space-y-1.5 max-w-sm mx-auto pt-2">${archFlow}</div>
+        <div class="flex flex-col justify-between h-full gap-3">
+          <div class="space-y-2">
+            <span class="${labelCls}">System architecture</span>
+            <div class="max-w-sm mx-auto pt-2 space-y-1">${flow}</div>
           </div>
-          <div class="pt-2 border-t border-dingley/10 flex">
-            <button onclick="goToSpread(${prevSpreadIndex})" class="px-4 py-1.5 border border-dingley text-pine-tree rounded font-semibold text-xs hover:bg-paper-dark transition-all">&larr; Back</button>
-          </div>
+          ${back}
         </div>
       `;
     }
 
-    function renderLessonsPage(data, pageNum) {
-      let lessonList = data.lessons.map(l => `<li class="flex items-start text-xs text-kombu-green/90 font-medium"><span class="text-pale-copper mr-2">&bull;</span><span>${l}</span></li>`).join('');
+    function renderLessonsPage(data) {
       return `
         <div class="space-y-4">
-          <span class="font-serif text-xs text-pale-copper tracking-wider font-semibold uppercase">Lessons &amp; Challenges</span>
-          <ul class="space-y-3 pt-2">${lessonList}</ul>
+          <span class="${labelCls}">Lessons and challenges</span>
+          <ul class="space-y-3 pt-2">${data.lessons.map(bullet).join('')}</ul>
         </div>
       `;
     }
 
-    // Dynamic transition selector
+    // Tab click: jump straight to the project without a reverse cascade of flips
     function selectProject(key) {
       const projectIndex = projectOrder.indexOf(key);
       if (projectIndex === -1) return;
 
-      let targetSpread = projectIndex * 2 + 1;
-
-      if (window.innerWidth >= 768) {
-        // Turn pages instantly to avoid weird reverse cascade flips when clicking tabs
-        currentSpread = targetSpread;
-        for (let i = 1; i <= TOTAL_SPREADS; i++) {
-          const sheet = document.getElementById(`sheet-${i}`);
-          if (sheet) {
-            sheet.style.transition = 'none';
-            flipSheet(i, i <= targetSpread);
-            sheet.offsetHeight; // trigger reflow
-            sheet.style.transition = 'transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1)';
-          }
-        }
-        updateTabHighlights();
-      } else {
-        // Mobile direct toggle
-        currentSpread = targetSpread;
-        for (let i = 1; i <= TOTAL_SPREADS; i++) {
-          flipSheet(i, i <= targetSpread);
-        }
-        updateTabHighlights();
-        populateMobileLayout(key);
+      const targetSpread = projectIndex * 2 + 1;
+      currentSpread = targetSpread;
+      for (let i = 1; i <= TOTAL_SPREADS; i++) {
+        const sheet = document.getElementById(`sheet-${i}`);
+        if (!sheet) continue;
+        sheet.style.transition = 'none';
+        flipSheet(i, i <= targetSpread, false);
+        sheet.offsetHeight; // trigger reflow
+        sheet.style.transition = '';
       }
+      if (window.innerWidth < 768) populateMobileLayout(key);
+      updateTabHighlights();
     }
 
     // Browsing animation queue
@@ -2042,116 +1854,61 @@
       step();
     }
 
-    // Toggle physical sheet rotation
-    function flipSheet(index, flip) {
+    // Toggle physical sheet rotation; animated turns get the page-curl shade
+    function flipSheet(index, flip, animate = true) {
       const sheet = document.getElementById(`sheet-${index}`);
       if (!sheet) return;
-      if (flip) {
-        sheet.classList.add('flipped');
-        sheet.style.transform = 'rotateY(-180deg)';
-        sheet.style.webkitTransform = 'rotateY(-180deg)';
-        sheet.style.zIndex = (30 + index).toString();
-      } else {
-        sheet.classList.remove('flipped');
-        sheet.style.transform = 'rotateY(0deg)';
-        sheet.style.webkitTransform = 'rotateY(0deg)';
-        sheet.style.zIndex = (45 - index).toString();
+      if (animate && !prefersReducedMotion) {
+        sheet.classList.add('turning');
+        clearTimeout(sheet.turnTimer);
+        sheet.turnTimer = setTimeout(() => sheet.classList.remove('turning'), FLIP_MS);
       }
+      sheet.style.transform = flip ? 'rotateY(-180deg)' : 'rotateY(0deg)';
+      sheet.style.zIndex = String(flip ? 30 + index : 45 - index);
     }
 
     // Sync highlights on folder tabs
     function updateTabHighlights() {
-      const tabKeys = projectOrder;
-      let activeKey = currentSpread >= 1 ? projectOrder[Math.floor((currentSpread - 1) / 2)] : null;
+      const activeKey = window.innerWidth < 768
+        ? mobileProject
+        : (currentSpread >= 1 ? projectOrder[Math.floor((currentSpread - 1) / 2)] : null);
 
-      tabKeys.forEach(k => {
+      projectOrder.forEach(k => {
         const tab = document.getElementById(`tab-proj-${k}`);
         if (!tab) return;
-        if (k === activeKey) {
-          tab.classList.add('active-tab');
-        } else {
-          tab.classList.remove('active-tab');
-        }
+        tab.classList.toggle('active-tab', k === activeKey);
+        tab.setAttribute('aria-selected', String(k === activeKey));
       });
     }
 
-    // Populate Mobile stacked cards
+    // Populate mobile stacked cards with the same pages the book uses
     function populateMobileLayout(key) {
       const data = projects[key];
       if (!data) return;
+      mobileProject = key;
 
-      let techTags = data.techStack.map(t => `<span class="bg-paper-dark border border-dingley/20 px-2 py-0.5 rounded text-[10px] font-semibold text-pine-tree">${t}</span>`).join(' ');
-      let featList = data.features.map(f => `<li class="flex items-start text-xs text-kombu-green/90 font-medium"><span class="text-pale-copper mr-2">&bull;</span><span>${f}</span></li>`).join('');
-      let roleTags = data.roles.map(r => `<span class="bg-dingley/10 text-dingley px-2 py-0.5 rounded text-[10px] font-semibold">${r}</span>`).join(' ');
+      document.getElementById('mobile-story').innerHTML = renderStoryPage(data);
+      document.getElementById('mobile-details').innerHTML = renderDetailsPage(data);
+      document.getElementById('mobile-arch').innerHTML = renderArchPage(data);
+      document.getElementById('mobile-lessons').innerHTML = renderLessonsPage(data);
 
-      let archFlow = data.architecture.map((a, idx) => {
-        let arrow = idx < data.architecture.length - 1 ? `<div class="text-center py-1.5 text-dingley/70 text-sm font-bold select-none">&darr;</div>` : '';
-        return `
-          <div class="flex flex-col items-center">
-            <div class="w-full bg-paper-dark border border-dingley/30 rounded py-2 px-3 text-center shadow-sm">
-              <div class="text-xs font-semibold text-pine-tree">${a}</div>
-            </div>
-            ${arrow}
-          </div>
-        `;
-      }).join('');
+      const wrap = document.getElementById('mobile-journal');
+      wrap.classList.remove('swap-in');
+      void wrap.offsetWidth;
+      wrap.classList.add('swap-in');
+    }
 
-      let lessonList = data.lessons.map(l => `<li class="flex items-start text-xs text-kombu-green/90 font-medium"><span class="text-pale-copper mr-2">&bull;</span><span>${l}</span></li>`).join('');
-
-      document.getElementById('mobile-story').innerHTML = `
-        <span class="font-serif text-[10px] text-pale-copper tracking-wider font-bold uppercase">Project Overview</span>
-        <h3 class="font-serif text-2xl font-bold text-pine-tree leading-tight">${data.title}</h3>
-        <p class="text-[11px] font-semibold text-dingley uppercase tracking-wider">${data.tagline}</p>
-        <div class="space-y-3 mt-4">
-          <div class="space-y-0.5">
-            <span class="text-[10px] uppercase font-bold text-pine-tree/50">Problem</span>
-            <p class="text-sm text-kombu-green/90 leading-relaxed font-medium">${data.problem}</p>
-          </div>
-          <div class="space-y-0.5">
-            <span class="text-[10px] uppercase font-bold text-pine-tree/50">Solution</span>
-            <p class="text-sm text-kombu-green/90 leading-relaxed font-medium">${data.solution}</p>
-          </div>
-          <div class="space-y-0.5">
-            <span class="text-[10px] uppercase font-bold text-pine-tree/50">Impact</span>
-            <p class="text-sm text-kombu-green/90 leading-relaxed font-medium">${data.impact}</p>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('mobile-details').innerHTML = `
-        <span class="font-serif text-[10px] text-pale-copper tracking-wider font-bold uppercase">Engineering Details</span>
-        <div class="flex flex-wrap gap-1.5 pt-2">${techTags}</div>
-        <div class="space-y-3 mt-4">
-          <div>
-            <span class="text-[10px] uppercase font-bold text-pine-tree/50">Key Features</span>
-            <ul class="space-y-1.5 mt-2">${featList}</ul>
-          </div>
-          <div class="border-t border-dingley/10 pt-3 space-y-2">
-            <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-kombu-green/90">
-              <div><span class="text-pine-tree/50 block text-[9px] uppercase">Built With</span>${data.builtWith}</div>
-              <div><span class="text-pine-tree/50 block text-[9px] uppercase">Feature count</span>${data.featuresCount}</div>
-            </div>
-            <div>
-              <span class="text-pine-tree/50 block text-[9px] uppercase font-semibold mb-1">Key Developer Roles</span>
-              <div class="flex flex-wrap gap-1">${roleTags}</div>
-            </div>
-            <div class="flex space-x-3 pt-3">
-              <a href="${data.github}" target="_blank" class="px-4 py-2 bg-pine-tree text-paper-bg rounded font-semibold text-xs hover:bg-kombu-green transition-all shadow-sm">GitHub</a>
-              ${data.demo !== '#' ? `<a href="${data.demo}" target="_blank" class="px-4 py-2 bg-pale-copper text-paper-bg rounded font-semibold text-xs hover:bg-[#b0745b] transition-all shadow-sm">Live Site</a>` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('mobile-arch').innerHTML = `
-        <span class="font-serif text-[10px] text-pale-copper tracking-wider font-bold uppercase">System Architecture</span>
-        <div class="space-y-2 mt-4">${archFlow}</div>
-      `;
-
-      document.getElementById('mobile-lessons').innerHTML = `
-        <span class="font-serif text-[10px] text-pale-copper tracking-wider font-bold uppercase">Lessons &amp; Challenges</span>
-        <ul class="space-y-3 mt-4">${lessonList}</ul>
-      `;
+    // Mobile: move to the neighbouring project and keep its tab in view
+    function stepProject(direction) {
+      const i = projectOrder.indexOf(mobileProject);
+      const next = projectOrder[(i + direction + projectOrder.length) % projectOrder.length];
+      selectProject(next);
+      const tab = document.getElementById(`tab-proj-${next}`);
+      const strip = document.getElementById('project-tabs');
+      strip.scrollTo({
+        left: tab.offsetLeft - strip.clientWidth / 2 + tab.offsetWidth / 2,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
     }
 
     function nextPage() {
@@ -2178,6 +1935,40 @@
         previousPage();
       }
     }
+
+    // ← → turn pages while the journal is on screen
+    let journalInView = false;
+    new IntersectionObserver(([entry]) => { journalInView = entry.isIntersecting; }, { threshold: 0.35 })
+      .observe(document.getElementById('project-journal'));
+
+    document.addEventListener('keydown', (e) => {
+      if (!journalInView || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      const direction = e.key === 'ArrowRight' ? 1 : -1;
+      if (window.innerWidth >= 768) {
+        direction > 0 ? nextPage() : previousPage();
+      } else {
+        stepProject(direction);
+      }
+    });
+
+    // Swipe between projects on the mobile notebook
+    const mobileJournal = document.getElementById('mobile-journal');
+    let touchStartX = 0;
+    let touchStartY = 0;
+    mobileJournal.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    mobileJournal.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        stepProject(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
 
     // Auto-init spreads on page load
     window.addEventListener('DOMContentLoaded', () => {
@@ -2210,21 +2001,28 @@
 
     // ── TABS INVENTORY SWITCHING (FRONTEND/BACKEND/CLOUD/AI) ──
     function switchTab(tabId) {
-      const contents = document.querySelectorAll('.tab-content');
-      contents.forEach(content => content.classList.add('hidden'));
+      document.querySelectorAll('#tech-stack .tab-content').forEach(content => content.classList.add('hidden'));
+      document.querySelectorAll('#tech-stack [role="tab"]').forEach(tab => {
+        tab.classList.remove('active-tab');
+        tab.setAttribute('aria-selected', 'false');
+      });
 
-      const buttons = document.querySelectorAll('#tech-stack button');
-      buttons.forEach(tab => tab.classList.remove('active-tab'));
+      const content = document.getElementById(`content-${tabId}`);
+      content.classList.remove('hidden', 'swap-in');
+      void content.offsetWidth;
+      content.classList.add('swap-in');
 
-      document.getElementById(`content-${tabId}`).classList.remove('hidden');
-      document.getElementById(`tab-${tabId}`).classList.add('active-tab');
+      const tab = document.getElementById(`tab-${tabId}`);
+      tab.classList.add('active-tab');
+      tab.setAttribute('aria-selected', 'true');
     }
 
-    // ── SCROLL REVEAL OBSERVER ──
+    // ── SCROLL REVEAL OBSERVER (also draws the ink underlines and the signature) ──
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('active');
+          revealObserver.unobserve(entry.target);
         }
       });
     }, { threshold: 0.15 });
@@ -2232,6 +2030,97 @@
     document.querySelectorAll('.reveal').forEach(el => {
       revealObserver.observe(el);
     });
+
+    // ── STICKERS: pick up and move with a mouse, double-click sends one home ──
+    if (finePointer) {
+      document.querySelectorAll('.sticker').forEach(el => {
+        let startX = 0;
+        let startY = 0;
+        let x = 0;
+        let y = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          startX = e.clientX - x;
+          startY = e.clientY - y;
+          el.classList.remove('is-returning');
+          el.classList.add('is-held');
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!el.classList.contains('is-held')) return;
+          x = e.clientX - startX;
+          y = e.clientY - startY;
+          el.style.setProperty('--dx', `${x}px`);
+          el.style.setProperty('--dy', `${y}px`);
+        });
+        const drop = () => el.classList.remove('is-held');
+        el.addEventListener('pointerup', drop);
+        el.addEventListener('pointercancel', drop);
+        el.addEventListener('dblclick', () => {
+          x = 0;
+          y = 0;
+          el.classList.add('is-returning');
+          el.style.setProperty('--dx', '0px');
+          el.style.setProperty('--dy', '0px');
+        });
+      });
+    }
+
+    // ── HERO POLAROID TILT ──
+    const heroPhoto = document.getElementById('hero-photo');
+    const heroPolaroid = document.getElementById('hero-polaroid');
+    if (finePointer && !prefersReducedMotion) {
+      const MAX_TILT = 4; // degrees
+      const clamp = (v) => Math.max(-0.5, Math.min(0.5, v));
+      heroPhoto.addEventListener('pointermove', (e) => {
+        const r = heroPolaroid.getBoundingClientRect();
+        const x = clamp((e.clientX - (r.left + r.width / 2)) / r.width);
+        const y = clamp((e.clientY - (r.top + r.height / 2)) / r.height);
+        heroPolaroid.style.transform = `perspective(900px) rotateY(${x * 2 * MAX_TILT}deg) rotateX(${-y * 2 * MAX_TILT}deg)`;
+      });
+      heroPhoto.addEventListener('pointerleave', () => {
+        heroPolaroid.style.transform = '';
+      });
+    }
+
+    // ── TIMELINE INK: the path is traced up to the reading line as you scroll ──
+    const timelinePath = document.getElementById('timeline-path');
+    const timelineRows = [...timelinePath.querySelectorAll('.tl-row')].map(row => ({
+      row,
+      ink: row.querySelector('.tl-ink'),
+      dots: [...row.querySelectorAll('.tl-center .tl-dot[data-at]')]
+    }));
+    const mobileInk = document.getElementById('tl-mobile-ink');
+    const mobileDots = [...timelinePath.querySelectorAll('.tl-dot-m')];
+    const progressAt = (rect, line) => Math.max(0, Math.min(1, (line - rect.top) / rect.height));
+
+    function updateTimeline() {
+      const line = prefersReducedMotion ? Infinity : window.innerHeight * 0.65;
+
+      timelineRows.forEach(({ row, ink, dots }) => {
+        const progress = progressAt(row.getBoundingClientRect(), line);
+        if (ink) ink.style.strokeDashoffset = String(1 - progress);
+        dots.forEach(dot => dot.classList.toggle('is-inked', progress >= Number(dot.dataset.at)));
+      });
+
+      mobileInk.style.transform = `scaleY(${progressAt(timelinePath.getBoundingClientRect(), line)})`;
+      mobileDots.forEach(dot => dot.classList.toggle('is-inked', dot.getBoundingClientRect().top < line));
+    }
+
+    let timelineTicking = false;
+    const scheduleTimeline = () => {
+      if (timelineTicking) return;
+      timelineTicking = true;
+      requestAnimationFrame(() => {
+        timelineTicking = false;
+        updateTimeline();
+      });
+    };
+    window.addEventListener('scroll', scheduleTimeline, { passive: true });
+    window.addEventListener('resize', scheduleTimeline);
+    updateTimeline();
   </script>
 
 </body>
