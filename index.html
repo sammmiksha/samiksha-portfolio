@@ -208,21 +208,49 @@
       animation-delay: calc(var(--i, 0) * 60ms);
     }
 
-    /* Content swap for tabs and the mobile journal */
-    @keyframes swap-in {
+    /* Pop-in for skill tiles and tags; --i staggers siblings */
+    @keyframes pop {
       from {
         opacity: 0;
-        transform: translateY(6px);
+        scale: 0.92;
       }
 
       to {
         opacity: 1;
-        transform: none;
+        scale: 1;
       }
     }
 
-    .swap-in {
-      animation: swap-in 300ms var(--ease) both;
+    .pop-in>* {
+      animation: pop 300ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+
+    /* A journal page that just came into view: lines rise in, tags pop, the stamp lands */
+    .page-in .line {
+      animation: rise 400ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 45ms + 200ms);
+    }
+
+    .page-in .tag {
+      animation: pop 300ms var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 30ms + 350ms);
+    }
+
+    @keyframes thunk {
+      from {
+        opacity: 0;
+        scale: 1.6;
+      }
+
+      to {
+        opacity: 0.85;
+        scale: 1;
+      }
+    }
+
+    .page-in .stamp {
+      animation: thunk 350ms var(--ease) 550ms both;
     }
 
     /* Signature detail: pen strokes that draw themselves once */
@@ -277,16 +305,38 @@
       clip-path: inset(-20% -5% -20% -5%);
     }
 
+    /* Section labels write themselves in, like the signature */
+    .handwrite {
+      display: inline-block;
+      clip-path: inset(-20% 100% -20% -5%);
+      transition: clip-path 900ms var(--ease) 150ms;
+    }
+
+    .reveal.active .handwrite {
+      clip-path: inset(-20% -5% -20% -5%);
+    }
+
+    /* Instant-photo develop: pale and warm, then full color once seen */
+    .develop {
+      filter: sepia(0.5) saturate(0.5) brightness(1.18) contrast(0.85);
+      transition: filter 1800ms var(--ease);
+    }
+
+    .develop.is-developed {
+      filter: none;
+    }
+
     /* Hero polaroid follows the cursor a few degrees, like a photo in hand */
     #hero-polaroid {
       transition: transform 400ms var(--ease);
     }
 
-    /* Stickers: peel on hover, pick up and move with a mouse */
+    /* Stickers: peel on hover, pick up, move and toss with a mouse */
     .sticker {
       user-select: none;
       -webkit-user-drag: none;
       translate: var(--dx, 0px) var(--dy, 0px);
+      rotate: var(--spin, 0deg);
     }
 
     @media (pointer: fine) {
@@ -298,20 +348,54 @@
 
       .sticker:hover {
         scale: 1.04;
-        rotate: -3deg;
+        rotate: calc(var(--spin, 0deg) - 3deg);
       }
 
       .sticker.is-held {
         cursor: grabbing;
         scale: 1.08;
-        rotate: -6deg;
+        rotate: calc(var(--spin, 0deg) - 6deg);
         filter: drop-shadow(0 8px 10px rgba(32, 40, 11, 0.18));
         z-index: 60;
       }
 
-      .sticker.is-returning {
-        transition: translate 400ms var(--ease), scale 150ms var(--ease), rotate 150ms var(--ease);
+      .sticker.is-tossing {
+        transition: none;
+        z-index: 60;
       }
+
+      .sticker.is-returning {
+        transition: translate 400ms var(--ease), scale 150ms var(--ease), rotate 400ms var(--ease);
+      }
+    }
+
+    /* Grab a page's folded corner to turn it by hand */
+    .turn-handle {
+      position: absolute;
+      bottom: 0;
+      width: 72px;
+      height: 72px;
+      z-index: 5;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .turn-handle-right {
+      right: 0;
+    }
+
+    .turn-handle-left {
+      left: 0;
+    }
+
+    .page-face:has(.turn-handle:hover) .dog-ear {
+      scale: 1.8;
+    }
+
+    .is-dragging-page,
+    .is-dragging-page * {
+      cursor: grabbing !important;
+      user-select: none;
     }
 
     /* Timeline: vertical scroll slides the journey sideways while ink traces the pencil path */
@@ -636,7 +720,10 @@
       }
 
       .enter,
-      .swap-in,
+      .pop-in>*,
+      .page-in .line,
+      .page-in .tag,
+      .page-in .stamp,
       .tl-dot.is-inked {
         animation: none;
       }
@@ -648,8 +735,14 @@
         animation: none;
       }
 
-      .signature {
+      .signature,
+      .handwrite {
         clip-path: none;
+        transition: none;
+      }
+
+      .develop {
+        filter: none;
         transition: none;
       }
 
@@ -778,7 +871,7 @@
 
         <div class="overflow-hidden rounded-md border border-pine-tree/10 bg-paper-dark">
           <img src="assets/portrait_working.jpg" alt="Illustrated portrait of Samiksha Patil coding at her desk"
-            class="w-full h-auto object-cover select-none" draggable="false">
+            class="develop w-full h-auto object-cover select-none" draggable="false">
         </div>
 
         <p class="pt-4 text-center font-hand text-2xl text-kombu-green">building systems</p>
@@ -877,7 +970,7 @@
 
         <div class="overflow-hidden rounded-md border border-pine-tree/10 bg-paper-dark">
           <img src="assets/portrait_cozy.jpg" alt="Illustrated portrait of Samiksha Patil"
-            class="w-full h-auto object-cover select-none" draggable="false">
+            class="develop w-full h-auto object-cover select-none" draggable="false">
         </div>
 
         <p class="pt-4 text-center font-hand text-2xl text-kombu-green">notebook log</p>
@@ -889,7 +982,7 @@
 
       <div class="space-y-3 relative z-10">
         <div class="flex flex-col gap-1">
-          <span class="font-hand text-xl text-copper-ink">About me</span>
+          <span class="handwrite font-hand text-xl text-copper-ink">About me</span>
           <img src="assets/storyofmylife.png" alt="" aria-hidden="true" draggable="false" title="Drag me"
             class="sticker relative w-[240px] h-auto self-start rotate-[5deg] -translate-y-1">
         </div>
@@ -934,7 +1027,7 @@
     <div class="max-w-6xl mx-auto space-y-12">
 
       <div class="text-center space-y-2">
-        <span class="font-hand text-xl text-copper-ink">What I work with</span>
+        <span class="handwrite font-hand text-xl text-copper-ink">What I work with</span>
         <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">
           <span class="ink">Core<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
               <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
@@ -996,7 +1089,7 @@
   <section id="tech-stack" class="reveal max-w-4xl w-full mx-auto px-6 py-20 md:py-24 space-y-12">
 
     <div class="text-center space-y-2">
-      <span class="font-hand text-xl text-copper-ink">Technical inventory</span>
+      <span class="handwrite font-hand text-xl text-copper-ink">Technical inventory</span>
       <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Full stack <span
           class="ink">skill<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
             <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
@@ -1064,7 +1157,7 @@
   <section id="project-journal" class="reveal max-w-6xl w-full mx-auto px-6 py-20 md:py-24 space-y-8 flex-grow">
 
     <div class="text-center space-y-2 max-w-lg mx-auto">
-      <span class="font-hand text-xl text-copper-ink">Flip through it</span>
+      <span class="handwrite font-hand text-xl text-copper-ink">Flip through it</span>
       <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Project <span
           class="ink">journal<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
             <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
@@ -1172,7 +1265,7 @@
 
       <div class="reveal max-w-6xl w-full mx-auto px-6 pt-10 pb-2 flex items-end justify-between gap-6">
         <div class="space-y-1">
-          <span class="font-hand text-xl text-copper-ink">My journey</span>
+          <span class="handwrite font-hand text-xl text-copper-ink">My journey</span>
           <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Developer <span
               class="ink">timeline<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
                 <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
@@ -1359,7 +1452,7 @@
     <div class="max-w-4xl mx-auto space-y-12">
 
       <div class="text-center space-y-2">
-        <span class="font-hand text-xl text-copper-ink">Right now</span>
+        <span class="handwrite font-hand text-xl text-copper-ink">Right now</span>
         <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Developer <span
             class="ink">activity<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
               <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
@@ -1402,7 +1495,7 @@
   <!-- ENGINEERING PRINCIPLES SECTION -->
   <section id="principles" class="reveal max-w-5xl w-full mx-auto px-6 py-20 md:py-24 space-y-12">
     <div class="text-center space-y-2">
-      <span class="font-hand text-xl text-copper-ink">How I work</span>
+      <span class="handwrite font-hand text-xl text-copper-ink">How I work</span>
       <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-pine-tree">Engineering <span
           class="ink">principles<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
             <path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" />
@@ -1456,7 +1549,7 @@
 
       <div class="space-y-6">
         <div class="space-y-2">
-          <span class="font-hand text-xl text-copper-ink">Get in touch</span>
+          <span class="handwrite font-hand text-xl text-copper-ink">Get in touch</span>
           <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight text-pine-tree">
             Interested in <span class="ink">collaborating<svg viewBox="0 0 200 12" preserveAspectRatio="none"
                 aria-hidden="true">
@@ -1830,15 +1923,15 @@
     let mobileProject = projectOrder[0];
 
     // ── Shared page pieces (book spreads and mobile cards render the same pages) ──
-    const labelCls = 'block text-xs font-medium text-copper-ink';
+    const labelCls = 'line block text-xs font-medium text-copper-ink';
     const fieldCls = 'block text-xs font-medium text-dingley';
     const bodyCls = 'text-[13px] text-kombu-green leading-relaxed';
     const primaryBtn = 'inline-flex items-center px-4 py-2 bg-pine-tree text-paper-bg rounded-lg text-xs font-medium hover:bg-kombu-green transition-[background-color,transform] duration-150 active:scale-[0.98]';
     const secondaryBtn = 'inline-flex items-center px-4 py-2 bg-paper-bg border border-pine-tree/15 text-pine-tree rounded-lg text-xs font-medium hover:bg-paper-dark transition-[background-color,transform] duration-150 active:scale-[0.98]';
 
-    const bullet = (text) => `<li class="flex items-start gap-2 ${bodyCls}"><span class="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-pale-copper"></span><span>${text}</span></li>`;
-    const techTag = (t) => `<span class="bg-paper-dark border border-pine-tree/10 px-2 py-0.5 rounded-md text-xs text-pine-tree">${t}</span>`;
-    const roleTag = (r) => `<span class="bg-dingley/10 text-kombu-green px-2 py-0.5 rounded-md text-xs">${r}</span>`;
+    const bullet = (text) => `<li class="line flex items-start gap-2 ${bodyCls}"><span class="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-pale-copper"></span><span>${text}</span></li>`;
+    const techTag = (t, i) => `<span class="tag bg-paper-dark border border-pine-tree/10 px-2 py-0.5 rounded-md text-xs text-pine-tree" style="--i: ${i}">${t}</span>`;
+    const roleTag = (r, i) => `<span class="tag bg-dingley/10 text-kombu-green px-2 py-0.5 rounded-md text-xs" style="--i: ${i}">${r}</span>`;
     const pageFooter = (left, right) => `<div class="text-xs text-dingley tabular-nums select-none border-t border-pine-tree/10 pt-2 flex justify-between"><span>${left}</span><span>${right}</span></div>`;
     const projectStatus = (d) => d.featuresCount === 'In Progress'
       ? '<span class="stamp text-copper-ink">In progress</span>'
@@ -1902,6 +1995,7 @@
           <div onclick="handlePageClick(event, 'next')" class="page-face absolute inset-0 page-dots rounded-r-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden overflow-hidden flex flex-col justify-between cursor-e-resize">
             <div class="curl curl-front"></div>
             <span class="dog-ear dog-ear-right" aria-hidden="true"></span>
+            <span class="turn-handle turn-handle-right" data-dir="next" title="Drag to turn" aria-hidden="true"></span>
             ${frontHtml}
             ${pageFooter(frontLeft, frontRight)}
           </div>
@@ -1909,6 +2003,7 @@
           <div onclick="handlePageClick(event, 'prev')" class="page-face absolute inset-0 page-dots rounded-l-xl border border-pine-tree/10 shadow-paper p-8 backface-hidden overflow-hidden rotateY-180 flex flex-col justify-between cursor-w-resize">
             <div class="curl curl-back"></div>
             <span class="dog-ear dog-ear-left" aria-hidden="true"></span>
+            <span class="turn-handle turn-handle-left" data-dir="prev" title="Drag to turn" aria-hidden="true"></span>
             ${backHtml}
             ${pageFooter(backLeft, backRight)}
           </div>
@@ -1920,7 +2015,7 @@
       const items = projectOrder.map((key, i) => {
         const start = i * 4 + 1;
         return `
-          <button onclick="goToSpread(${i * 2 + 1})" class="w-full flex items-center justify-between gap-4 text-left border-b border-pine-tree/10 py-1.5 text-pine-tree hover:text-copper-ink transition-colors duration-150">
+          <button onclick="goToSpread(${i * 2 + 1})" class="line w-full flex items-center justify-between gap-4 text-left border-b border-pine-tree/10 py-1.5 text-pine-tree hover:text-copper-ink transition-colors duration-150">
             <span class="font-serif text-sm"><span class="text-dingley tabular-nums mr-2">${i + 1}</span>${projects[key].title}</span>
             <span class="text-xs text-dingley tabular-nums">Pages ${start}–${start + 3}</span>
           </button>
@@ -1931,10 +2026,10 @@
         <div class="flex flex-col justify-between h-full gap-6 select-text">
           <div class="space-y-4">
             <span class="${labelCls}">Directory</span>
-            <h3 class="font-serif text-3xl font-medium text-pine-tree leading-tight">Project index</h3>
+            <h3 class="line font-serif text-3xl font-medium text-pine-tree leading-tight">Project index</h3>
             <div class="pt-1 overflow-y-auto max-h-[312px] pr-1">${items}</div>
           </div>
-          <div class="pt-3 flex border-t border-pine-tree/10">
+          <div class="line pt-3 flex border-t border-pine-tree/10">
             <button onclick="goToSpread(1)" class="${primaryBtn} ml-auto">Start reading →</button>
           </div>
         </div>
@@ -1942,15 +2037,15 @@
     }
 
     function renderStoryPage(data) {
-      const field = (label, text) => `<div class="space-y-1"><span class="${fieldCls}">${label}</span><p class="${bodyCls}">${text}</p></div>`;
+      const field = (label, text) => `<div class="line space-y-1"><span class="${fieldCls}">${label}</span><p class="${bodyCls}">${text}</p></div>`;
       return `
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-4">
             <span class="${labelCls}">Project story</span>
             ${projectStatus(data)}
           </div>
-          <h3 class="font-serif text-3xl font-medium text-pine-tree leading-tight"><span class="ink ink-static">${data.title}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" /></svg></span></h3>
-          <p class="text-sm text-dingley pt-1">${data.tagline}</p>
+          <h3 class="line font-serif text-3xl font-medium text-pine-tree leading-tight"><span class="ink ink-static">${data.title}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8 C 50 3, 120 11, 198 5" /></svg></span></h3>
+          <p class="line text-sm text-dingley pt-1">${data.tagline}</p>
           <div class="space-y-3 pt-2">
             ${field('Problem', data.problem)}
             ${field('Solution', data.solution)}
@@ -1970,12 +2065,12 @@
             <span class="${labelCls}">Engineering details</span>
             <div class="flex flex-wrap gap-1.5">${data.techStack.map(techTag).join('')}</div>
             <div class="space-y-2 pt-2">
-              <span class="${fieldCls}">Key features</span>
+              <span class="line ${fieldCls}">Key features</span>
               <ul class="space-y-1.5">${data.features.map(bullet).join('')}</ul>
             </div>
           </div>
 
-          <div class="border-t border-pine-tree/10 pt-3 space-y-3">
+          <div class="line border-t border-pine-tree/10 pt-3 space-y-3">
             <div class="grid grid-cols-2 gap-2 text-[13px] text-pine-tree">
               <div><span class="${fieldCls}">Built with</span>${data.builtWith}</div>
               <div><span class="${fieldCls}">Feature count</span>${data.featuresCount}</div>
@@ -1995,13 +2090,13 @@
 
     // prevSpread: spread to return to; null hides the back button (mobile)
     function renderArchPage(data, prevSpread = null) {
-      const arrow = `<svg class="block w-4 h-4 mx-auto text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 C 6 6, 10 9, 8 13" /><path d="M5.5 10.5 L 8 13 L 10.5 10.5" /></svg>`;
+      const arrow = `<svg class="line block w-4 h-4 mx-auto text-dingley" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 C 6 6, 10 9, 8 13" /><path d="M5.5 10.5 L 8 13 L 10.5 10.5" /></svg>`;
       const flow = data.architecture.map((a, i) => `
-        <div class="w-full bg-paper-bg border border-pine-tree/15 rounded-md shadow-paper py-1.5 px-3 text-center text-xs text-pine-tree">${a}</div>
+        <div class="line w-full bg-paper-bg border border-pine-tree/15 rounded-md shadow-paper py-1.5 px-3 text-center text-xs text-pine-tree">${a}</div>
         ${i < data.architecture.length - 1 ? arrow : ''}
       `).join('');
       const back = prevSpread === null ? '' : `
-        <div class="pt-3 border-t border-pine-tree/10 flex">
+        <div class="line pt-3 border-t border-pine-tree/10 flex">
           <button onclick="goToSpread(${prevSpread})" class="${secondaryBtn}">← Back</button>
         </div>`;
 
@@ -2020,7 +2115,7 @@
       return `
         <div class="space-y-4">
           <span class="${labelCls}">Lessons and challenges</span>
-          <div class="sticky-note mt-6 px-5 pt-7 pb-5">
+          <div class="line sticky-note mt-6 px-5 pt-7 pb-5">
             <span class="washi washi-blush -top-3 left-1/2 -ml-12 -rotate-3" aria-hidden="true"></span>
             <p class="font-hand text-xl text-copper-ink mb-2">note to self</p>
             <ul class="space-y-3">${data.lessons.map(bullet).join('')}</ul>
@@ -2073,9 +2168,10 @@
       step();
     }
 
-    // Toggle physical sheet rotation; animated turns get the page-curl shade
+    // Toggle physical sheet rotation; animated turns get the page-curl shade, and the
+    // pages they uncover (reveal) play their entrance
     const bookRibbon = document.getElementById('book-ribbon');
-    function flipSheet(index, flip, animate = true) {
+    function flipSheet(index, flip, animate = true, reveal = animate) {
       const sheet = document.getElementById(`sheet-${index}`);
       if (!sheet) return;
       if (animate && !prefersReducedMotion) {
@@ -2086,8 +2182,24 @@
         void bookRibbon.offsetWidth;
         bookRibbon.classList.add('sway');
       }
+      if (reveal) {
+        // Forward: this sheet's back lands left and the next sheet's front is uncovered.
+        // Backward: this sheet's front lands right and the previous sheet's back is uncovered.
+        const neighbour = document.getElementById(`sheet-${flip ? index + 1 : index - 1}`);
+        revealPage(sheet.children[flip ? 1 : 0]);
+        if (neighbour) revealPage(neighbour.children[flip ? 0 : 1]);
+      }
       sheet.style.transform = flip ? 'rotateY(-180deg)' : 'rotateY(0deg)';
       sheet.style.zIndex = String(flip ? 30 + index : 45 - index);
+    }
+
+    // Replay a page's entrance: its .line elements rise in turn, tags pop, the stamp lands
+    function revealPage(el) {
+      if (prefersReducedMotion || !el) return;
+      el.querySelectorAll('.line').forEach((line, i) => line.style.setProperty('--i', Math.min(i, 12)));
+      el.classList.remove('page-in');
+      void el.offsetWidth;
+      el.classList.add('page-in');
     }
 
     // Sync highlights on folder tabs
@@ -2115,10 +2227,8 @@
       document.getElementById('mobile-arch').innerHTML = renderArchPage(data);
       document.getElementById('mobile-lessons').innerHTML = renderLessonsPage(data);
 
-      const wrap = document.getElementById('mobile-journal');
-      wrap.classList.remove('swap-in');
-      void wrap.offsetWidth;
-      wrap.classList.add('swap-in');
+      ['mobile-story', 'mobile-details', 'mobile-arch', 'mobile-lessons']
+        .forEach(id => revealPage(document.getElementById(id)));
     }
 
     // Mobile: move to the neighbouring project and keep its tab in view
@@ -2149,7 +2259,7 @@
     }
 
     function handlePageClick(e, direction) {
-      if (e.target.closest('a') || e.target.closest('button')) {
+      if (suppressPageClick || e.target.closest('a') || e.target.closest('button')) {
         return;
       }
       if (direction === 'next') {
@@ -2193,6 +2303,66 @@
       }
     }, { passive: true });
 
+    // ── Drag a folded corner to turn the page by hand; past the spine it turns, else it falls back ──
+    const bookSheets = document.getElementById('book-sheets-container');
+    let pageDrag = null;
+    let suppressPageClick = false;
+
+    bookSheets.addEventListener('pointerdown', (e) => {
+      const handle = e.target.closest('.turn-handle');
+      if (!handle || isTransitioning || e.button !== 0) return;
+      const sheet = handle.closest('.sheet');
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      pageDrag = {
+        sheet,
+        index: Number(sheet.id.replace('sheet-', '')),
+        forward: handle.dataset.dir === 'next',
+        startX: e.clientX,
+        progress: 0,
+        moved: false
+      };
+      sheet.style.transition = 'none';
+      sheet.style.zIndex = '60';
+      sheet.classList.add('turning');
+      document.body.classList.add('is-dragging-page');
+    });
+
+    bookSheets.addEventListener('pointermove', (e) => {
+      if (!pageDrag) return;
+      const dx = e.clientX - pageDrag.startX;
+      if (Math.abs(dx) > 4) pageDrag.moved = true;
+      // A full book width of travel equals a full turn; the spine is halfway
+      pageDrag.progress = Math.max(0, Math.min(1, (pageDrag.forward ? -dx : dx) / bookSheets.clientWidth));
+      const angle = pageDrag.forward ? -180 * pageDrag.progress : -180 + 180 * pageDrag.progress;
+      pageDrag.sheet.style.transform = `rotateY(${angle}deg)`;
+    });
+
+    function endPageDrag() {
+      if (!pageDrag) return;
+      const { sheet, index, forward, progress, moved } = pageDrag;
+      pageDrag = null;
+      document.body.classList.remove('is-dragging-page');
+      sheet.style.transition = '';
+      if (!moved) {
+        // A plain click on the corner: restore the sheet and let the click turn the page
+        sheet.classList.remove('turning');
+        flipSheet(index, !forward, false);
+        return;
+      }
+      suppressPageClick = true;
+      setTimeout(() => { suppressPageClick = false; }, 0);
+      if (progress > 0.5) {
+        currentSpread = forward ? index : index - 1;
+        flipSheet(index, forward);
+      } else {
+        flipSheet(index, !forward, true, false);
+      }
+      updateTabHighlights();
+    }
+    bookSheets.addEventListener('pointerup', endPageDrag);
+    bookSheets.addEventListener('pointercancel', endPageDrag);
+
     // Build the journal now so the sticker handlers below also pick up its stickers
     initBook();
   </script>
@@ -2229,9 +2399,10 @@
       });
 
       const content = document.getElementById(`content-${tabId}`);
-      content.classList.remove('hidden', 'swap-in');
+      content.classList.remove('hidden', 'pop-in');
+      [...content.children].forEach((tile, i) => tile.style.setProperty('--i', i));
       void content.offsetWidth;
-      content.classList.add('swap-in');
+      content.classList.add('pop-in');
 
       const tab = document.getElementById(`tab-${tabId}`);
       tab.classList.add('active-tab');
@@ -2252,39 +2423,120 @@
       revealObserver.observe(el);
     });
 
-    // ── STICKERS: pick up and move with a mouse, double-click sends one home ──
+    // ── POLAROIDS DEVELOP the first time they are on screen ──
+    const developObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        setTimeout(() => entry.target.classList.add('is-developed'), 300);
+        developObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.develop').forEach(img => developObserver.observe(img));
+
+    // ── STICKERS: pick up, move and toss with a mouse; double-click sends one home ──
     if (finePointer) {
+      const FRICTION = 0.995; // velocity kept per millisecond while sliding
+      const MAX_SPEED = 3; // px per ms
+      const NAV_BOTTOM = 64;
+
       document.querySelectorAll('.sticker').forEach(el => {
         let startX = 0;
         let startY = 0;
         let x = 0;
         let y = 0;
+        let spin = 0;
+        let samples = [];
+        let tossFrame = 0;
+
+        const place = () => {
+          el.style.setProperty('--dx', `${x}px`);
+          el.style.setProperty('--dy', `${y}px`);
+          el.style.setProperty('--spin', `${spin}deg`);
+        };
+        const stopToss = () => {
+          cancelAnimationFrame(tossFrame);
+          el.classList.remove('is-tossing');
+        };
 
         el.addEventListener('pointerdown', (e) => {
           if (e.button !== 0) return;
           e.preventDefault();
+          stopToss();
           el.setPointerCapture(e.pointerId);
           startX = e.clientX - x;
           startY = e.clientY - y;
+          samples = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
           el.classList.remove('is-returning');
           el.classList.add('is-held');
         });
+
         el.addEventListener('pointermove', (e) => {
           if (!el.classList.contains('is-held')) return;
           x = e.clientX - startX;
           y = e.clientY - startY;
-          el.style.setProperty('--dx', `${x}px`);
-          el.style.setProperty('--dy', `${y}px`);
+          samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+          if (samples.length > 6) samples.shift();
+          place();
         });
-        const drop = () => el.classList.remove('is-held');
+
+        const drop = (e) => {
+          if (!el.classList.contains('is-held')) return;
+          el.classList.remove('is-held');
+          if (prefersReducedMotion) return;
+
+          // Release velocity from the last ~100ms of movement
+          const recent = samples.filter(s => e.timeStamp - s.t < 100);
+          if (recent.length < 2) return;
+          const first = recent[0];
+          const last = recent[recent.length - 1];
+          const span = Math.max(1, last.t - first.t);
+          let vx = (last.x - first.x) / span;
+          let vy = (last.y - first.y) / span;
+          const speed = Math.hypot(vx, vy);
+          if (speed < 0.3) return;
+          if (speed > MAX_SPEED) {
+            vx *= MAX_SPEED / speed;
+            vy *= MAX_SPEED / speed;
+          }
+          let vSpin = vx * 0.3; // deg per ms
+          let then = performance.now();
+          el.classList.add('is-tossing');
+
+          const slide = (now) => {
+            const dt = Math.min(32, now - then);
+            then = now;
+            const keep = Math.pow(FRICTION, dt);
+            vx *= keep;
+            vy *= keep;
+            vSpin *= keep;
+            x += vx * dt;
+            y += vy * dt;
+            spin += vSpin * dt;
+
+            // Bounce softly off the edges of the screen
+            const r = el.getBoundingClientRect();
+            if ((r.left < 0 && vx < 0) || (r.right > window.innerWidth && vx > 0)) vx = -vx * 0.5;
+            if ((r.top < NAV_BOTTOM && vy < 0) || (r.bottom > window.innerHeight && vy > 0)) vy = -vy * 0.5;
+
+            place();
+            if (Math.hypot(vx, vy) > 0.02) {
+              tossFrame = requestAnimationFrame(slide);
+            } else {
+              stopToss();
+            }
+          };
+          tossFrame = requestAnimationFrame(slide);
+        };
         el.addEventListener('pointerup', drop);
         el.addEventListener('pointercancel', drop);
+
         el.addEventListener('dblclick', () => {
+          stopToss();
           x = 0;
           y = 0;
+          spin = 0;
           el.classList.add('is-returning');
-          el.style.setProperty('--dx', '0px');
-          el.style.setProperty('--dy', '0px');
+          place();
         });
       });
     }

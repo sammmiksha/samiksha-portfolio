@@ -67,9 +67,9 @@ A visual journey through:
 - Custom SVG illustrations and animated avatar
 - Interactive page transitions
 - Studio Ghibli-inspired color harmony
-- Draggable scrapbook stickers and self-drawing ink underlines
+- Scrapbook stickers you can drag and toss, self-drawing ink underlines and section labels, and polaroids that develop the first time you see them
 - Horizontal developer timeline: the section pins while vertical scrolling slides the journey sideways and inks in each milestone
-- Flip-book journal with page-curl shading, ← → keyboard paging and swipe on mobile (all motion respects `prefers-reduced-motion`)
+- Flip-book journal: drag a folded corner to turn a page by hand, page-curl shading, ← → keyboard paging and swipe on mobile (all motion respects `prefers-reduced-motion`)
 
 </details>
 
