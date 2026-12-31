@@ -1,0 +1,41 @@
+.sbg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sbg__sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-low) 82%);
+}
+
+.sbg__layer { position: absolute; inset: 0; }
+
+/* Distant hills: low in the viewport, cropped rather than squeezed when narrow. */
+.sbg__far {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 900px);
+  height: clamp(240px, 54vh, 560px);
+  transform: translateX(-50%);
+}
+
+.sbg__ridges { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.sbg__stop-far { stop-color: color-mix(in srgb, var(--hill-far) 72%, var(--sky-low)); }
+.sbg__stop-far-mist { stop-color: color-mix(in srgb, var(--hill-far) 38%, var(--sky-low)); }
+.sbg__stop-haze { stop-color: color-mix(in srgb, var(--hill-far) 88%, var(--hill-mid)); }
+.sbg__stop-haze-mist { stop-color: color-mix(in srgb, var(--hill-far) 55%, var(--sky-low)); }
+
+.sbg__rim {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hill-far) 40%, white);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.sbg__weather { position: absolute; inset: 0; width: 100%; height: 100%; }

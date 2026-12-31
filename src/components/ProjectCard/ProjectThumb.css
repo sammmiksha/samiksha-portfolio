@@ -1,0 +1,80 @@
+.project-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--paper-2);
+}
+
+.project-thumb--drawn {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 88%, color-mix(in srgb, var(--accent-2) 30%, transparent) 0 18%, transparent 19%),
+    radial-gradient(circle at 92% 30%, color-mix(in srgb, var(--accent-soft) 90%, transparent) 0 14%, transparent 15%),
+    linear-gradient(140deg, var(--accent-soft), var(--paper-2) 58%, color-mix(in srgb, var(--hill-mid) 45%, var(--paper)));
+  color: var(--ink);
+}
+
+.project-thumb__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 1.6cqw;
+  align-items: center;
+  height: 8cqw;
+  max-height: 22px;
+  padding-inline: 3cqw;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+
+.project-thumb__bar i {
+  width: 2.2cqw;
+  max-width: 7px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 45%, var(--paper));
+}
+
+.project-thumb__name {
+  max-width: 82%;
+  margin-top: 6cqw;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(0.85rem, 8.2cqw, 2rem);
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.project-thumb__doodle {
+  position: absolute;
+  right: 5cqw;
+  bottom: 4cqw;
+  width: 30cqw;
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.project-thumb__star {
+  fill: color-mix(in srgb, var(--accent-2) 80%, var(--paper));
+  stroke: none;
+}
+
+.project-thumb--mini {
+  place-items: center;
+}
+
+.project-thumb__initial {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--ink);
+}

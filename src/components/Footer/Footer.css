@@ -1,0 +1,7 @@
+.footer { position: relative; z-index: 1; overflow-x: clip; }
+.footer__bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px;
+  padding: 20px clamp(20px, 5vw, 64px) 28px;
+  background: var(--meadow); color: var(--ink-soft); font-size: 0.9375rem;
+}
+@media (max-width: 599px) { .footer__bar { flex-direction: column; text-align: center; } }

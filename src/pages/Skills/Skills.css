@@ -1,0 +1,122 @@
+/* Skills: a toolbox resting on the sky. */
+.skills { z-index: 1; }
+
+.skills__head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  margin-bottom: clamp(64px, 8vw, 88px);
+}
+.skills__head .section__title { text-shadow: 0 1px 12px color-mix(in srgb, var(--sky-low) 80%, transparent); }
+.skills__lead {
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  color: var(--ink);
+}
+
+/* The box itself */
+.skills__box {
+  position: relative;
+  padding: clamp(14px, 1.8vw, 22px);
+  background:
+    radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--paper) 55%, transparent) 1.4px, transparent 2px) 0 0 / 18px 18px,
+    color-mix(in srgb, var(--accent-soft) 70%, var(--accent-2) 30%);
+  border-radius: 34px;
+  box-shadow:
+    inset 0 3px 0 color-mix(in srgb, var(--paper) 50%, transparent),
+    inset 0 -6px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+    0 26px 50px -24px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.skills__handle {
+  position: absolute;
+  left: calc(50% - 110px);
+  bottom: calc(100% - 6px);
+  width: 220px;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 70%, var(--accent-2));
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.skills__handle-grip { stroke: var(--paper); stroke-width: 5; opacity: 0.55; }
+
+.skills__latch {
+  position: absolute;
+  top: -7px;
+  width: 38px;
+  height: 22px;
+  border-radius: 8px 8px 12px 12px;
+  background: color-mix(in srgb, var(--accent) 75%, var(--paper));
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.skills__latch::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.skills__latch--left { left: 12%; }
+.skills__latch--right { right: 12%; }
+
+/* Bento: tools stands tall beside two rows, databases runs the full width below. */
+.skills__grid {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 16px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'languages languages tools'
+    'frontend backend tools'
+    'databases databases databases';
+}
+.skills__slot--languages { grid-area: languages; }
+.skills__slot--frontend { grid-area: frontend; }
+.skills__slot--backend { grid-area: backend; }
+.skills__slot--databases { grid-area: databases; }
+.skills__slot--tools { grid-area: tools; }
+
+.skills__slot--tools .skillcard__tiles { grid-template-columns: minmax(0, 1fr); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .skills__slot {
+      animation: skills-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+/* Movement only, so a compartment is never hidden, however late the timeline runs. */
+@keyframes skills-rise {
+  from { translate: 0 28px; }
+  to { translate: 0 0; }
+}
+
+@media (max-width: 1023px) {
+  .skills__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'languages languages'
+      'frontend backend'
+      'tools tools'
+      'databases databases';
+  }
+  .skills__slot--tools .skillcard__tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+}
+
+@media (max-width: 599px) {
+  .skills__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'languages' 'frontend' 'backend' 'databases' 'tools';
+  }
+  .skills__box { border-radius: 26px; }
+  .skills__handle { width: 160px; left: calc(50% - 80px); }
+  .skills__latch--left { left: 8%; }
+  .skills__latch--right { right: 8%; }
+}

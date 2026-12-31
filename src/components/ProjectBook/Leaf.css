@@ -1,0 +1,126 @@
+/* The leaf sits over the right half of the book; its left edge is the spine. */
+.leaf {
+  position: absolute;
+  z-index: 6;
+  perspective: 2600px;
+  perspective-origin: 0% 50%;
+  pointer-events: none;
+}
+
+.leaf--cover {
+  inset: 0 0 0 50%;
+}
+
+.leaf--page {
+  top: var(--bp);
+  bottom: var(--bp);
+  left: 50%;
+  right: calc(var(--bp) + var(--edge));
+}
+
+.leaf__strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+}
+
+/* Each face reaches 1px past its strip so neighbouring strips overlap instead of leaving a hairline. */
+.leaf__face {
+  position: absolute;
+  inset: 0 -1px 0 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.leaf--cover .leaf__face { right: 0; }
+
+.leaf__frame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% - 1px);
+}
+
+/* the back face is mirrored, so its spare pixel is on the other side */
+.leaf__face--back .leaf__frame { left: auto; right: 0; }
+
+.leaf--cover .leaf__frame { width: 100%; }
+
+.leaf__face--back {
+  transform: rotateY(180deg);
+}
+
+.leaf__content {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.leaf__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.leaf__shade--front {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 55%, transparent), color-mix(in srgb, var(--ink) 22%, transparent));
+}
+
+.leaf__shade--back {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--ink) 55%, transparent), color-mix(in srgb, var(--ink) 22%, transparent));
+}
+
+.leaf__gloss {
+  position: absolute;
+  inset: 0 -40%;
+  background: linear-gradient(90deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+.leaf__cast {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.leaf__cast--right {
+  left: 0;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 45%, transparent), transparent);
+}
+
+.leaf__cast--left {
+  right: 100%;
+  transform-origin: 100% 50%;
+  background: linear-gradient(270deg, color-mix(in srgb, var(--ink) 45%, transparent), transparent);
+}
+
+.leaf--page .leaf__cast--left {
+  right: 100%;
+}
+
+/* Small screens */
+.sheet-turn {
+  position: relative;
+  z-index: 3;
+  transform-origin: 0% 50%;
+  backface-visibility: hidden;
+}
+
+.sheet-turn__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 40%, transparent), color-mix(in srgb, var(--ink) 15%, transparent));
+  pointer-events: none;
+}
+
+.sheet-turn__cast {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 30%, transparent), transparent 40%);
+  pointer-events: none;
+}

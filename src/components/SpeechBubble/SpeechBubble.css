@@ -1,0 +1,74 @@
+.speech-bubble {
+  --speech-tail-at: 28%;
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  max-width: min(19rem, calc(100vw - 32px));
+  transform-origin: var(--speech-tail-at) 100%;
+  animation: speech-pop 0.5s var(--ease) both;
+}
+
+.speech-bubble__body {
+  padding: 10px 18px 12px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-paper);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.speech-bubble__tail {
+  position: absolute;
+  width: 26px;
+  height: 16px;
+  overflow: visible;
+}
+.speech-bubble__tail-fill { fill: var(--paper); }
+.speech-bubble__tail-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* The tail overlaps the bubble border by 2px so the joint reads as one outline. */
+.speech-bubble--bottom .speech-bubble__tail {
+  top: calc(100% - 2px);
+  left: var(--speech-tail-at);
+  translate: -50% 0;
+}
+
+.speech-bubble--left { transform-origin: 0 var(--speech-tail-at); }
+.speech-bubble--left .speech-bubble__tail {
+  top: var(--speech-tail-at);
+  right: calc(100% - 7px);
+  translate: 0 -50%;
+  rotate: 90deg;
+}
+
+.speech-bubble--right { transform-origin: 100% var(--speech-tail-at); }
+.speech-bubble--right .speech-bubble__tail {
+  top: var(--speech-tail-at);
+  left: calc(100% - 7px);
+  translate: 0 -50%;
+  rotate: -90deg;
+  scale: -1 1;
+}
+
+.speech-bubble--left,
+.speech-bubble--right { --speech-tail-at: 50%; }
+
+@keyframes speech-pop {
+  from { opacity: 0; transform: scale(0.8) translateY(6px); }
+  60% { opacity: 1; transform: scale(1.03); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 480px) {
+  .speech-bubble__body { font-size: 1.35rem; padding: 8px 15px 10px; }
+}

@@ -1,0 +1,49 @@
+/* Season palettes. Registered as colours so a season change cross-fades. */
+@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #fde7ef; }
+@property --sky-mid { syntax: '<color>'; inherits: true; initial-value: #f3e6fa; }
+@property --sky-low { syntax: '<color>'; inherits: true; initial-value: #fff6ea; }
+@property --hill-far { syntax: '<color>'; inherits: true; initial-value: #dccdf0; }
+@property --hill-mid { syntax: '<color>'; inherits: true; initial-value: #c4dfb4; }
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #a5cf95; }
+@property --ground-deep { syntax: '<color>'; inherits: true; initial-value: #6fa568; }
+@property --meadow { syntax: '<color>'; inherits: true; initial-value: #f2f7e6; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #a8476f; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: #f9d3e0; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #b79ae0; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #3d2b3f; }
+@property --ink-soft { syntax: '<color>'; inherits: true; initial-value: #675169; }
+
+:root {
+  /* spring is the initial value of every property above */
+  --paper: #fffdf8;
+  --paper-2: #fbf3e6;
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --shadow-paper: 0 2px 4px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 14px 30px -12px color-mix(in srgb, var(--ink) 26%, transparent);
+  transition: --sky-top 0.9s, --sky-mid 0.9s, --sky-low 0.9s, --hill-far 0.9s, --hill-mid 0.9s, --ground 0.9s,
+    --ground-deep 0.9s, --meadow 0.9s, --accent 0.9s, --accent-soft 0.9s, --accent-2 0.9s, --ink 0.9s, --ink-soft 0.9s;
+}
+
+:root[data-season='summer'] {
+  --sky-top: #a9dcf5; --sky-mid: #cfeefb; --sky-low: #fff1cf;
+  --hill-far: #b5dcc0; --hill-mid: #b8d978; --ground: #94c65b; --ground-deep: #5f9440;
+  --meadow: #fdf7dc;
+  --accent: #a84f12; --accent-soft: #ffdcae; --accent-2: #f7b733;
+  --ink: #3a3020; --ink-soft: #5d503a;
+}
+
+:root[data-season='monsoon'] {
+  --sky-top: #a9b4cf; --sky-mid: #c2cade; --sky-low: #dfe2ec;
+  --hill-far: #a3b0c4; --hill-mid: #8fae9c; --ground: #7c9f89; --ground-deep: #4f7364;
+  --meadow: #e9eef0;
+  --accent: #4a5a94; --accent-soft: #d3d9f0; --accent-2: #9d8fd0;
+  --ink: #29304a; --ink-soft: #333a57;
+}
+
+:root[data-season='winter'] {
+  --sky-top: #c3d8f0; --sky-mid: #dfe3f5; --sky-low: #f7e9f0;
+  --hill-far: #c9d2ea; --hill-mid: #e3eaf6; --ground: #f7faff; --ground-deep: #c8d6ea;
+  --meadow: #f3f6fc;
+  --accent: #6a4f8f; --accent-soft: #e6dcf3; --accent-2: #e3a9bd;
+  --ink: #2c3350; --ink-soft: #4c5576;
+}

@@ -1,0 +1,307 @@
+/* Sizes are shares of the monitor's width (cqw); z runs from the page (0) toward the reader. */
+.monitor {
+  --sw: 82cqw; /* box width */
+  --bz: 2.6cqw; /* bezel */
+  --chin: 5.6cqw;
+  --sh: calc((var(--sw) - 2 * var(--bz)) * 0.625 + var(--bz) + var(--chin)); /* 16:10 screen */
+  --sd: 4cqw; /* box depth */
+  --nw: 9cqw;
+  --nh: 11cqw;
+  --nd: 2.6cqw;
+  --nz: 5cqw; /* neck sits this far out of the page */
+  --bw: 38cqw;
+  --bd: 21cqw;
+  --bt: 2.2cqw;
+  --shell: color-mix(in srgb, var(--paper) 72%, var(--accent-soft));
+  --shell-side: color-mix(in srgb, var(--shell) 82%, var(--ink));
+  --shell-top: color-mix(in srgb, var(--shell) 60%, #fff);
+
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.88;
+  perspective: 900px;
+  perspective-origin: 50% -40%;
+  pointer-events: none;
+}
+
+.monitor__glow {
+  position: absolute;
+  inset: -4% 0 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-soft) 80%, #fff), transparent);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease);
+}
+
+.monitor[data-lit] .monitor__glow { opacity: 0.85; }
+
+.monitor__shadow {
+  position: absolute;
+  left: calc(50% - var(--sw) / 2 + 3cqw);
+  width: calc(var(--sw) - 6cqw);
+  top: 8cqw;
+  height: calc(var(--sh) + var(--nh) - 2cqw);
+  border-radius: 5cqw 5cqw 3cqw 3cqw;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  filter: blur(9px);
+}
+
+.monitor__body {
+  position: absolute;
+  left: calc(50% - var(--sw) / 2);
+  width: var(--sw);
+  top: 6cqw;
+  height: calc(var(--sh) + var(--nh) + var(--bt));
+  transform-origin: 50% 85% 8cqw;
+  transform-style: preserve-3d;
+}
+
+.monitor__face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+/* ---- base: a low plate standing out toward the reader ---- */
+.monitor__base {
+  position: absolute;
+  left: calc(50% - var(--bw) / 2);
+  width: var(--bw);
+  bottom: 0;
+  height: var(--bt);
+  transform-style: preserve-3d;
+}
+
+.monitor__face--base-top {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--bd);
+  border-radius: 3cqw;
+  background: radial-gradient(ellipse at 50% 30%, var(--shell-top), var(--shell) 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+}
+
+.monitor__face--base-front {
+  inset: 0 1.2cqw;
+  border-radius: 0 0 1.2cqw 1.2cqw;
+  background: var(--shell-side);
+  transform: translateZ(var(--bd));
+}
+
+.monitor__face--base-left,
+.monitor__face--base-right {
+  top: 0;
+  width: var(--bd);
+  height: 100%;
+  background: color-mix(in srgb, var(--shell-side) 90%, var(--ink));
+}
+
+.monitor__face--base-left {
+  left: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+}
+
+.monitor__face--base-right {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(90deg);
+}
+
+/* ---- neck ---- */
+.monitor__neck {
+  position: absolute;
+  left: calc(50% - var(--nw) / 2);
+  width: var(--nw);
+  bottom: var(--bt);
+  height: calc(var(--nh) + var(--sh) * 0.4);
+  transform: translateZ(var(--nz));
+  transform-style: preserve-3d;
+}
+
+.monitor__face--neck-front {
+  inset: 0;
+  border-radius: 1cqw 1cqw 0 0;
+  background: linear-gradient(90deg, var(--shell-side), var(--shell) 45%, var(--shell-side));
+  transform: translateZ(var(--nd));
+}
+
+.monitor__face--neck-left,
+.monitor__face--neck-right {
+  top: 0;
+  bottom: 0;
+  width: var(--nd);
+  background: color-mix(in srgb, var(--shell-side) 86%, var(--ink));
+}
+
+.monitor__face--neck-left {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+}
+
+.monitor__face--neck-right {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+
+/* ---- screen box ---- */
+.monitor__box {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sh);
+  transform: translateZ(calc(var(--nz) + var(--nd) + var(--sd) / 2 + 0.6cqw));
+  transform-style: preserve-3d;
+}
+
+.monitor__face--front {
+  inset: 0;
+  border-radius: 2.2cqw;
+  background: linear-gradient(170deg, var(--shell-top), var(--shell) 55%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent);
+  transform: translateZ(calc(var(--sd) / 2));
+}
+
+.monitor__face--back {
+  inset: 0;
+  border-radius: 2.2cqw;
+  background: var(--shell-side);
+  transform: rotateY(180deg) translateZ(calc(var(--sd) / 2));
+}
+
+.monitor__face--top,
+.monitor__face--bottom {
+  left: 1.2cqw;
+  right: 1.2cqw;
+  height: var(--sd);
+}
+
+.monitor__face--top {
+  top: calc(var(--sd) / -2);
+  background: linear-gradient(var(--shell-top), var(--shell));
+  transform: rotateX(90deg);
+}
+
+.monitor__face--bottom {
+  top: calc(100% - var(--sd) / 2);
+  background: var(--shell-side);
+  transform: rotateX(-90deg);
+}
+
+.monitor__face--left,
+.monitor__face--right {
+  top: 1.2cqw;
+  bottom: 1.2cqw;
+  width: var(--sd);
+  background: linear-gradient(var(--shell-side), color-mix(in srgb, var(--shell-side) 88%, var(--ink)));
+}
+
+.monitor__face--left {
+  left: calc(var(--sd) / -2);
+  transform: rotateY(-90deg);
+}
+
+.monitor__face--right {
+  left: calc(100% - var(--sd) / 2);
+  transform: rotateY(90deg);
+}
+
+.monitor__screen {
+  position: absolute;
+  inset: var(--bz) var(--bz) var(--chin);
+  overflow: hidden;
+  border-radius: 1.2cqw;
+  background: #211b2e;
+}
+
+.monitor__shot {
+  position: absolute;
+  inset: 0;
+}
+
+.monitor__off {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #3a3150, #18131f 70%);
+}
+
+.monitor[data-lit] .monitor__off {
+  animation:
+    monitor-power 0.7s steps(1, end) forwards,
+    monitor-warm 0.5s 0.35s var(--ease) forwards;
+}
+
+@keyframes monitor-power {
+  0% { opacity: 0.2; }
+  18% { opacity: 0.85; }
+  32% { opacity: 0.1; }
+  48% { opacity: 0.5; }
+  100% { opacity: 0.35; }
+}
+
+@keyframes monitor-warm {
+  to { opacity: 0; }
+}
+
+.monitor__glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.24) 0 16%, rgb(255 255 255 / 0.05) 34%, transparent 35% 100%);
+}
+
+.monitor__led {
+  position: absolute;
+  left: calc(50% - 0.7cqw);
+  bottom: calc(var(--chin) / 2 - 0.7cqw);
+  width: 1.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 25%, var(--shell));
+  transition: background-color 0.4s, box-shadow 0.4s;
+}
+
+.monitor[data-lit] .monitor__led {
+  background: var(--accent-2);
+  box-shadow: 0 0 1.6cqw var(--accent-2);
+}
+
+/* ---- sparkles ---- */
+.monitor__sparkle {
+  position: absolute;
+  width: 4.4cqw;
+  fill: var(--accent-2);
+  opacity: 0;
+  transform: scale(0);
+}
+
+.monitor__sparkle--a { left: 3%; top: 8%; }
+.monitor__sparkle--b { right: 3%; top: 1%; width: 5.6cqw; fill: color-mix(in srgb, var(--accent) 70%, var(--accent-2)); }
+.monitor__sparkle--c { right: 0; top: 50%; width: 3.2cqw; }
+.monitor__sparkle--d { left: 0; top: 60%; width: 3.6cqw; fill: color-mix(in srgb, var(--accent) 70%, var(--accent-2)); }
+.monitor__sparkle--e { left: 48%; top: -4%; width: 3cqw; }
+
+.monitor[data-lit] .monitor__sparkle {
+  animation:
+    monitor-sparkle-in 0.5s var(--ease) forwards,
+    monitor-twinkle 2.6s 0.6s ease-in-out infinite;
+}
+
+.monitor[data-lit] .monitor__sparkle--b { animation-delay: 0.12s, 0.9s; }
+.monitor[data-lit] .monitor__sparkle--c { animation-delay: 0.24s, 1.3s; }
+.monitor[data-lit] .monitor__sparkle--d { animation-delay: 0.08s, 1.7s; }
+.monitor[data-lit] .monitor__sparkle--e { animation-delay: 0.3s, 2.1s; }
+
+@keyframes monitor-sparkle-in {
+  0% { opacity: 0; transform: scale(0) rotate(-40deg); }
+  70% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes monitor-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.7) rotate(20deg); }
+}

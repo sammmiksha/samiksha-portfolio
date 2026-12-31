@@ -1,0 +1,269 @@
+/* Placement wrapper for one piece of scenery. */
+.sp {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--b);
+  width: var(--w);
+  transform: translateX(-50%) scaleX(var(--flip, 1));
+  pointer-events: none;
+}
+.sp__body { transform-origin: 50% 100%; }
+.sp svg { width: 100%; height: auto; overflow: visible; }
+
+@media (max-width: 767px) {
+  .sp, .sp-flutter { left: var(--xm); width: var(--wm); }
+  .sp--desktop, .sp--wide { display: none; }
+}
+@media (max-width: 1099px) {
+  .sp--wide { display: none; }
+}
+@media (min-width: 768px) {
+  .sp--mobile { display: none; }
+}
+
+.sp-shadow { fill: var(--ground-deep); opacity: 0.32; }
+
+.sp-ridge-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+
+/* Gentle loops. --d is the period, --dl a negative delay so neighbours drift apart. */
+.is-sway { animation: sp-sway var(--d, 7s) ease-in-out var(--dl, 0s) infinite alternate; }
+.is-sway-soft { animation: sp-sway-soft var(--d, 7s) ease-in-out var(--dl, 0s) infinite alternate; }
+.is-bob { animation: sp-bob var(--d, 5s) ease-in-out var(--dl, 0s) infinite alternate; }
+.is-float { animation: sp-float var(--d, 9s) ease-in-out var(--dl, 0s) infinite alternate; }
+
+@keyframes sp-sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@keyframes sp-sway-soft { from { transform: rotate(-0.8deg); } to { transform: rotate(0.8deg); } }
+@keyframes sp-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-4px) rotate(2deg); } }
+@keyframes sp-float {
+  0% { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(6px, -10px) rotate(3deg); }
+  100% { transform: translate(-4px, -4px) rotate(-1deg); }
+}
+
+/* Each flower stem nods from its root. */
+.sp-stem {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sp-sway var(--d, 5s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+
+/* Sky things are placed by their centre. */
+.sp-sky {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 767px) {
+  .sp-sky { left: var(--xm); top: var(--ym); width: var(--wm); }
+}
+
+/* Sun */
+.sp-sun { position: relative; width: 100%; aspect-ratio: 1; }
+.sp-sun::before {
+  content: '';
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--halo) 0, transparent 62%);
+}
+.sp-sun__disc, .sp-sun__rays { position: absolute; inset: 0; }
+.sp-sun__rays { inset: -55%; width: 210%; max-width: none; animation: sp-spin 90s linear infinite; }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+
+/* Butterflies wander a looping path; their wings beat. */
+.sp-flutter {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--b);
+  width: var(--w);
+  pointer-events: none;
+  animation: sp-wander var(--d, 16s) ease-in-out var(--dl, 0s) infinite;
+}
+@keyframes sp-wander {
+  0% { transform: translate(0, 0) rotate(-8deg); }
+  20% { transform: translate(38px, -26px) rotate(10deg); }
+  40% { transform: translate(70px, -6px) rotate(4deg); }
+  55% { transform: translate(52px, 18px) rotate(-12deg); }
+  75% { transform: translate(10px, -14px) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(-8deg); }
+}
+.sp-wing { transform-box: fill-box; animation: sp-flap 0.32s ease-in-out infinite alternate; }
+.sp-wing--l { transform-origin: 100% 50%; }
+.sp-wing--r { transform-origin: 0% 50%; }
+@keyframes sp-flap { from { transform: scaleX(1); } to { transform: scaleX(0.3); } }
+
+/* Warm windows flicker very slightly. */
+.sp-glow { animation: sp-flicker 3.2s ease-in-out infinite alternate; }
+@keyframes sp-flicker {
+  0% { opacity: 0.75; }
+  40% { opacity: 1; }
+  55% { opacity: 0.85; }
+  100% { opacity: 0.95; }
+}
+
+/* Chimney smoke: three puffs rise, swell and drift with the wind. */
+.sp-smoke { position: absolute; width: 0; height: 0; }
+.sp-smoke i {
+  position: absolute;
+  left: -7px;
+  top: -14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  opacity: 0;
+  animation: sp-smoke 6s ease-out infinite;
+}
+.sp-smoke i:nth-child(2) { animation-delay: -2s; }
+.sp-smoke i:nth-child(3) { animation-delay: -4s; }
+@keyframes sp-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(26px, -64px) scale(2.2); }
+}
+
+/* Puddles with spreading rings. */
+.sp-puddle { position: relative; }
+.sp-ripple {
+  position: absolute;
+  top: 30%;
+  width: 26%;
+  aspect-ratio: 3.2;
+  margin-left: -13%;
+  border: 1.5px solid rgb(240 245 255 / 0.9);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sp-ripple 2.6s ease-out var(--dl, 0s) infinite;
+}
+@keyframes sp-ripple {
+  0% { opacity: 0.9; transform: scale(0.15); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.sp-fringe { display: block; width: 100%; height: 100%; }
+
+/* Clouds cross the sky slowly, each on its own schedule. */
+.sp-cloud {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--w);
+  animation: sp-drift var(--d, 160s) linear var(--dl, 0s) infinite;
+}
+.sp-cloud > div { animation: sp-puff 11s ease-in-out infinite alternate; }
+@keyframes sp-drift {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(100vw); }
+}
+@keyframes sp-puff { to { transform: translateY(-5px) scale(1.02); } }
+
+@media (max-width: 767px) {
+  .sp-cloud { width: var(--wm, var(--w)); }
+}
+
+/* Full-width bands painted on the ground (roads, snow drifts). */
+.sp-band { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.sp-band > svg { display: block; width: 100%; height: 100%; }
+.sp-road { bottom: calc(var(--stand) - 30px); height: 62px; }
+@media (max-width: 767px) {
+  .sp-road { bottom: calc(var(--stand) - 24px); height: 50px; }
+}
+
+/* Winter: soft drifts across the snow, and wind combing over it. */
+.sp-drifts { bottom: calc(var(--stand) * 0.6); height: calc(var(--ground-h) * 0.42); }
+.sp-wisp {
+  position: absolute;
+  left: 0;
+  width: clamp(120px, 16vw, 220px);
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95) 40%, rgb(255 255 255 / 0.6) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: sp-wisp 13s ease-in-out var(--dl, 0s) infinite;
+}
+@keyframes sp-wisp {
+  0% { opacity: 0; transform: translateX(-30vw) translateY(0); }
+  20% { opacity: 0.9; }
+  60% { opacity: 0.7; transform: translateX(60vw) translateY(-10px); }
+  80%, 100% { opacity: 0; transform: translateX(105vw) translateY(-4px); }
+}
+
+/* Street lamp with a soft, breathing glow. */
+.sp-lamp { position: relative; }
+.sp-lamp__glow {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 380%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgb(255 222 150 / 0.75) 0, rgb(255 214 140 / 0.25) 35%, transparent 68%);
+  animation: sp-breathe 4.5s ease-in-out infinite alternate;
+}
+@keyframes sp-breathe { from { opacity: 0.75; } to { opacity: 1; } }
+
+/* A cloud bank hanging from the top edge, drifting a little. */
+.sp-bank {
+  position: absolute;
+  top: 0;
+  left: -8%;
+  width: 116%;
+  height: clamp(110px, 21vh, 200px);
+  animation: sp-bank 60s ease-in-out infinite alternate;
+}
+.sp-bank > svg { display: block; width: 100%; height: 100%; }
+@keyframes sp-bank { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+
+/* Monsoon: the cloud cover slowly darkens and lifts. */
+.sp-dim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(64 74 104 / 0.6), rgb(64 74 104 / 0) 70%);
+  opacity: 0.15;
+  animation: sp-dim 17s ease-in-out infinite alternate;
+}
+@keyframes sp-dim { to { opacity: 0.35; } }
+
+/* Low mist drifting across distant hills. */
+.sp-mist {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  bottom: 28%;
+  height: 34%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky-low) 75%, transparent) 55%, transparent);
+  animation: sp-mist 38s ease-in-out infinite alternate;
+}
+@keyframes sp-mist { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-cloud { animation: none; transform: translateX(var(--rest, 20vw)); }
+  .sp-cloud > div { animation: none; }
+  .sp-smoke i:nth-child(1) { opacity: 0.6; transform: translate(6px, -16px) scale(1.1); }
+  .sp-smoke i:nth-child(2) { opacity: 0.4; transform: translate(14px, -34px) scale(1.6); }
+  .sp-ripple { opacity: 0.5; transform: scale(0.6); }
+  .sp-flutter, .sp-wing, .is-sway, .is-sway-soft, .is-bob, .is-float, .sp-stem, .sp-sun__rays, .sp-glow,
+  .sp-lamp__glow, .sp-dim, .sp-mist, .sp-bank { animation: none; }
+  .sp-wisp { display: none; }
+}
+
+/* Front grass along the bottom edge of a Scene. */
+.sp-front-fringe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--stand) * 0.18);
+  height: calc(var(--stand) * 0.6);
+}
+
+.sp-speckles {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  bottom: calc(var(--stand) * 0.35);
+  height: calc(var(--ground-h) - var(--stand) * 0.35 - 18px);
+}

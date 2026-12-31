@@ -1,0 +1,218 @@
+/* A toolbox compartment: drawer or stitched pouch, set by the group id. */
+.skillcard {
+  --tray: color-mix(in srgb, var(--accent-soft) 38%, var(--paper));
+  --stitch: color-mix(in srgb, var(--accent) 38%, transparent);
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  padding: 22px clamp(16px, 2vw, 24px) 18px;
+  background: var(--tray);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--paper) 80%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--ink) 6%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 10px 22px -14px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+/* Pouches get a stitched seam. */
+.skillcard--frontend,
+.skillcard--tools {
+  outline: 2px dashed var(--stitch);
+  outline-offset: -8px;
+  border-radius: 26px 26px 22px 22px;
+}
+.skillcard--frontend { --tray: color-mix(in srgb, var(--accent-2) 20%, var(--paper)); }
+.skillcard--backend { --tray: color-mix(in srgb, var(--hill-mid) 34%, var(--paper)); }
+.skillcard--databases { --tray: color-mix(in srgb, var(--sky-top) 40%, var(--paper)); }
+.skillcard--tools { --tray: color-mix(in srgb, var(--accent-soft) 55%, var(--paper-2)); }
+
+/* Drawers get a little pull handle on the top lip. */
+.skillcard--languages::before,
+.skillcard--backend::before,
+.skillcard--databases::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 8px;
+  border-radius: 0 0 10px 10px;
+  background: color-mix(in srgb, var(--accent) 55%, var(--paper));
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.skillcard__body {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 16px;
+}
+
+/* Wide compartments keep the pocket beside the tiles. */
+@container (min-width: 600px) {
+  .skillcard__body {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 20px;
+  }
+  .skillcard__title { grid-column: 1; }
+  .skillcard__tiles { grid-column: 1; align-content: start; }
+  .skillcard__pocket { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* The drawer's paper label */
+.skillcard__title {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 5px 14px 6px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+  line-height: 1.25;
+  rotate: -1.2deg;
+}
+.skillcard:nth-child(even) .skillcard__title { rotate: 1deg; }
+.skillcard__art {
+  width: clamp(80px, 8vw, 100px);
+  height: auto;
+  overflow: visible;
+}
+
+/* ---- tiles ---- */
+.skillcard__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+  gap: 10px;
+}
+.skillcard__tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  height: 100%;
+  padding: 6px 10px 6px 6px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-align: left;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  transition: border-color 0.2s, background-color 0.2s, translate 0.2s var(--ease);
+}
+.skillcard__tile:hover { border-color: var(--accent); translate: 0 -2px; }
+.skillcard__tile:active { translate: 0 1px; }
+.skillcard__tile[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--paper));
+  border-color: var(--accent);
+}
+.skillcard__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-soft) 60%, var(--paper));
+  color: var(--accent);
+}
+.skillcard__tile[aria-expanded='true'] .skillcard__icon { background: var(--accent); color: #fff; }
+.skillcard__name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+
+@keyframes skillcard-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -11deg; }
+  55% { rotate: 8deg; }
+  80% { rotate: -3deg; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .skillcard__tile:hover .skillcard__icon { animation: skillcard-wiggle 0.55s var(--ease); }
+}
+
+/* ---- the pocket where notes appear ---- */
+.skillcard__pocket {
+  display: grid;
+  min-height: 150px;
+  padding: 12px 14px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 25px, color-mix(in srgb, var(--accent-2) 22%, transparent) 25px 26px),
+    color-mix(in srgb, var(--paper) 80%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 14px;
+}
+.skillcard__note {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: 0;
+  translate: 0 6px;
+  visibility: hidden;
+  transition: opacity 0.25s, translate 0.3s var(--ease), visibility 0s 0.3s;
+}
+.skillcard__note[data-open='true'] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition: opacity 0.3s 0.05s, translate 0.35s var(--ease) 0.05s, visibility 0s;
+}
+.skillcard__hint {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.skillcard__hint .hand { font-size: 1.3rem; }
+.skillcard__used {
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 1.3rem;
+}
+.skillcard__none { color: var(--ink-soft); font-size: 0.95rem; line-height: 1.5; }
+.skillcard__projects { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.skillcard__project {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--paper);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color 0.2s, color 0.2s;
+}
+.skillcard__project:hover { background: var(--accent); color: #fff; }
+
+/* ---- illustration paint ---- */
+.skillart__line { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.skillart__ink { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.skillart__soft { fill: var(--accent-soft); }
+.skillart__paper { fill: var(--paper); }
+.skillart__accent { fill: color-mix(in srgb, var(--accent-2) 80%, var(--paper)); }
+.skillart__dot { fill: var(--accent); }
+.skillart__wood { fill: color-mix(in srgb, var(--accent-2) 30%, #f3d9a8); }
+.skillart__glass { fill: color-mix(in srgb, var(--paper) 60%, transparent); }
+
+.skillart__spin { animation: skillart-spin 9s linear infinite; }
+.skillart__spin--back { animation-direction: reverse; animation-duration: 6s; }
+.skillart__bob { animation: skillart-bob 3.6s ease-in-out infinite; }
+.skillart__sway { transform-origin: 66px 70px; transform-box: view-box; animation: skillart-sway 4s ease-in-out infinite; }
+.skillart__twinkle { transform-box: fill-box; transform-origin: center; animation: skillart-twinkle 2.8s ease-in-out infinite; }
+.skillart__twinkle--late { animation-delay: 1.4s; }
+.skillcard--still .skillcard__art * { animation-play-state: paused; }
+
+@keyframes skillart-spin { to { rotate: 360deg; } }
+@keyframes skillart-bob { 50% { translate: 0 -3px; } }
+@keyframes skillart-sway { 50% { rotate: -7deg; } }
+@keyframes skillart-twinkle { 50% { scale: 0.55; opacity: 0.6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skillcard__art * { animation: none !important; }
+}

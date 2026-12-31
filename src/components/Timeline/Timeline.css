@@ -1,0 +1,268 @@
+.timeline {
+  --lane: 72px;
+  --amp: 5px;
+  --road-w: 28px;
+  --girl-w: 56px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Legend: only the kinds of stops that exist */
+.timeline__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: clamp(28px, 5vw, 52px);
+}
+.timeline__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.timeline__legend-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.timeline__legend-item--goal .timeline__legend-dot {
+  background: transparent;
+  border: 1.5px dashed var(--accent);
+}
+
+.timeline__body {
+  position: relative;
+  padding-block: 36px 96px;
+}
+
+/* The column the road runs through; measured, never drawn. */
+.timeline__lane {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--lane);
+  pointer-events: none;
+}
+
+.timeline__road {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.timeline__verge { stroke: color-mix(in srgb, var(--ground-deep) 18%, transparent); }
+.timeline__edge { stroke: color-mix(in srgb, var(--ground) 70%, var(--paper)); }
+.timeline__surface { stroke: color-mix(in srgb, var(--paper-2) 82%, var(--hill-far)); }
+.timeline__future-edge {
+  stroke: color-mix(in srgb, var(--accent) 50%, transparent);
+  stroke-dasharray: 2 8;
+}
+.timeline__future { stroke: color-mix(in srgb, var(--paper) 80%, var(--sky-low)); }
+.timeline__tail {
+  stroke: color-mix(in srgb, var(--ink-soft) 30%, transparent);
+  stroke-dasharray: 2 9;
+  stroke-width: 2;
+}
+.timeline__paint {
+  stroke: color-mix(in srgb, var(--accent-soft) 78%, var(--accent));
+  opacity: 0.85;
+}
+.timeline__dash {
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 8 12;
+  opacity: 0.9;
+}
+.timeline__ropes path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink-soft) 50%, transparent);
+  stroke-width: 1.6;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+.timeline__tuft {
+  fill: none;
+  stroke: var(--ground-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.timeline__stone ellipse { fill: color-mix(in srgb, var(--hill-far) 80%, var(--ink-soft)); }
+.timeline__stone .timeline__stone-shine { fill: var(--paper); opacity: 0.55; }
+.timeline__flower circle { fill: var(--accent-2); }
+.timeline__flower .timeline__flower-heart { fill: var(--paper); }
+.timeline__post rect,
+.timeline__post path:not(.timeline__tuft) {
+  fill: color-mix(in srgb, var(--ink-soft) 45%, var(--paper-2));
+}
+
+/* Entries */
+.timeline__list { position: relative; display: grid; gap: 28px; }
+.timeline__item {
+  display: grid;
+  grid-template-columns: var(--lane) minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+
+.timeline__marker {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  position: relative;
+  left: var(--amp);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: 22px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid color-mix(in srgb, var(--ink-soft) 40%, transparent);
+  color: var(--ink-soft);
+  transition: background-color 0.4s, border-color 0.4s, color 0.4s, box-shadow 0.4s, transform 0.4s var(--ease);
+}
+.timeline__item--right .timeline__marker { left: calc(var(--amp) * -1); }
+.timeline__marker.is-lit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-soft) 85%, transparent),
+    0 0 22px 4px color-mix(in srgb, var(--accent-2) 55%, transparent);
+  transform: scale(1.06);
+}
+.timeline__item--goal .timeline__marker {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.timeline__item--goal .timeline__marker.is-lit {
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-soft) 70%, transparent),
+    0 0 26px 6px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+
+/* The paper sign */
+.timeline__sign {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  padding: 22px 20px 20px;
+  rotate: -0.5deg;
+}
+.timeline__item--right .timeline__sign { rotate: 0.6deg; }
+.timeline__sign::before {
+  /* a strip of washi tape holding the sign up */
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 74px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: -3deg;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent-soft) 80%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.timeline__item--right .timeline__sign::before { rotate: 4deg; background: color-mix(in srgb, var(--accent-2) 38%, transparent); }
+
+.timeline__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.timeline__date {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.timeline__title { font-size: 1.35rem; }
+.timeline__place { margin-top: 4px; color: var(--ink-soft); font-weight: 600; font-size: 0.9875rem; }
+.timeline__text { margin-top: 10px; color: var(--ink); }
+.timeline__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  margin-bottom: -8px;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: text-decoration-color 0.2s;
+}
+.timeline__link:hover { text-decoration-color: currentColor; }
+.timeline__link svg { transition: transform 0.2s var(--ease); }
+.timeline__link:hover svg { transform: translate(2px, -2px); }
+
+/* The goal: a sign not yet put up */
+.timeline__item--goal .timeline__sign {
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: none;
+  rotate: 0deg;
+}
+.timeline__item--goal .timeline__sign::before { display: none; }
+.timeline__item--goal .timeline__type { background: transparent; border: 1.5px dashed var(--accent); }
+.timeline__item--goal .timeline__title { font-style: italic; }
+
+/* Her, on the road */
+.timeline__girl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.timeline__girl-body {
+  width: var(--girl-w);
+  translate: -50% -98.5%;
+}
+
+@media (min-width: 900px) {
+  .timeline {
+    --lane: clamp(230px, 22vw, 280px);
+    --amp: 44px;
+    --road-w: 46px;
+    --girl-w: 90px;
+  }
+  .timeline__legend { justify-content: center; }
+  .timeline__lane { left: 50%; translate: -50% 0; }
+  .timeline__list { gap: 0; }
+  .timeline__item {
+    grid-template-columns: minmax(0, 1fr) var(--lane) minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .timeline__item + .timeline__item { margin-top: -56px; }
+  .timeline__marker { grid-column: 2; left: calc(var(--amp) * -1); margin-top: 30px; width: 42px; height: 42px; }
+  .timeline__item--right .timeline__marker { left: var(--amp); }
+  .timeline__item--left .timeline__sign { grid-column: 1; }
+  .timeline__item--right .timeline__sign { grid-column: 3; }
+  .timeline__sign { padding: 26px 26px 22px; max-width: 440px; width: 100%; }
+  .timeline__item--left .timeline__sign { justify-self: end; }
+  .timeline__item--right .timeline__sign { justify-self: start; }
+  .timeline__title { font-size: 1.5rem; }
+}

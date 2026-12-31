@@ -1,0 +1,8 @@
+.experience { z-index: 1; }
+.experience__head { position: relative; margin-bottom: clamp(24px, 4vw, 40px); }
+
+@media (min-width: 900px) {
+  .experience__head { text-align: center; }
+  .experience__head .section__title,
+  .experience__head .section__lead { margin-inline: auto; }
+}

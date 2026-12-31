@@ -1,0 +1,182 @@
+/* The rig is driven by a few registered numbers that transition between
+   states (so poses blend instead of jumping) and two looping phase angles. */
+@property --g-wp { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --g-ip { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --g-walk { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --g-idle { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --g-wave { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --g-cheer { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --g-umb { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --g-shiv { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.girl {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --g-ipd: 4.4s;
+  --g-tilt: 0deg;
+  --g-sway: 1.4deg;
+  /* shorthands, resolved once here and inherited by every joint */
+  --sn: sin(var(--g-wp));
+  --cs: cos(var(--g-wp));
+  --s2: sin(calc(var(--g-wp) * 2));
+  --si: sin(var(--g-ip));
+  --hop: max(sin(calc(var(--g-wp) / 2)), calc(-1 * sin(calc(var(--g-wp) / 2))));
+  animation: girl-wp 0.9s linear infinite, girl-ip var(--g-ipd) linear infinite;
+  transition: --g-walk 0.4s ease, --g-idle 0.4s ease, --g-wave 0.45s cubic-bezier(0.3, 0.7, 0.3, 1),
+    --g-cheer 0.35s ease, --g-umb 0.6s ease, --g-shiv 0.6s ease;
+}
+
+@keyframes girl-wp { to { --g-wp: 360deg; } }
+@keyframes girl-ip { to { --g-ip: 360deg; } }
+
+.girl[data-state='walk'] { --g-walk: 1; --g-idle: 0.3; }
+.girl[data-state='wave'],
+.girl.is-autowave { --g-wave: 1; }
+.girl[data-state='cheer'] { --g-cheer: 1; --g-idle: 0; }
+
+.girl[data-season='spring'] { --g-ipd: 5.4s; --g-tilt: 2.5deg; --g-sway: 2.2deg; }
+.girl[data-season='summer'] { --g-ipd: 3.8s; --g-sway: 1.6deg; }
+.girl[data-season='monsoon'] { --g-ipd: 5s; --g-sway: 1.2deg; --g-umb: 1; }
+.girl[data-season='winter'] { --g-ipd: 4.6s; --g-sway: 1deg; --g-shiv: 1; }
+
+/* Monsoon: the whole figure shrinks a little toward the feet to make room for the umbrella. */
+.girl__scale {
+  transform: translate(121px, 364px) scale(calc(1 - var(--g-umb) * 0.1)) translate(-121px, -364px);
+}
+
+.girl__shadow {
+  fill: color-mix(in srgb, var(--ink) 15%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(calc(1 - var(--g-cheer) * 0.28 * var(--hop)));
+}
+
+/* Whole figure: drops a little at full stride so the planted foot stays down, hops on cheer. */
+.girl__fig {
+  transform: translateY(calc(var(--g-walk) * 7px * pow(var(--sn), 2) - var(--g-cheer) * 13px * var(--hop)));
+}
+
+/* Breathing, plus a short cosy shiver now and then in winter. */
+.girl__breathe {
+  transform: translate(
+    calc(var(--g-shiv) * var(--g-idle) * 0.9px * sin(calc(var(--g-wp) * 5)) * pow(max(0, var(--si)), 10)),
+    calc(var(--g-idle) * -1.2px * var(--si))
+  );
+}
+
+.girl__head {
+  transform: rotate(calc(
+    var(--g-idle) * (var(--g-tilt) + var(--g-sway) * sin(calc(var(--g-ip) + 70deg)))
+    + var(--g-walk) * 1.6deg * var(--s2)
+    - var(--g-cheer) * 5deg * var(--hop)
+    - var(--g-wave) * 4deg
+  ));
+}
+
+.girl__braid {
+  transform: rotate(calc(
+    var(--g-idle) * 2deg * sin(calc(var(--g-ip) - 50deg))
+    + var(--g-walk) * (2deg + 4deg * sin(calc(var(--g-wp) * 2 - 60deg)))
+    + var(--g-cheer) * 7deg * var(--hop)
+  ));
+}
+
+.girl__skirt {
+  transform: rotate(calc(
+    var(--g-walk) * (1.5deg + 2.5deg * sin(calc(var(--g-wp) * 2 + 40deg)))
+    + var(--g-idle) * 0.6deg * var(--si)
+    + var(--g-cheer) * 2.5deg * var(--hop)
+  ));
+}
+
+.girl__thigh--near {
+  transform: rotate(calc(var(--g-walk) * -20deg * var(--sn) - var(--g-cheer) * 12deg * var(--hop)));
+}
+.girl__shin--near {
+  transform: rotate(calc(var(--g-walk) * 34deg * max(0, var(--cs)) + var(--g-cheer) * 22deg * var(--hop)));
+}
+/* At rest the far knee bends a little: weight on the near leg, never at attention. */
+.girl__thigh--far {
+  transform: rotate(calc(var(--g-walk) * 20deg * var(--sn) - var(--g-idle) * 6deg + var(--g-cheer) * 8deg * var(--hop)));
+}
+.girl__shin--far {
+  transform: rotate(calc(
+    var(--g-walk) * 34deg * max(0, calc(-1 * var(--cs))) + var(--g-idle) * 12deg + var(--g-cheer) * 34deg * var(--hop)
+  ));
+}
+
+.girl__arm--near {
+  transform: rotate(calc(
+    7deg + var(--g-walk) * 18deg * var(--sn)
+    + var(--g-wave) * 118deg
+    + var(--g-cheer) * (128deg + 10deg * var(--hop))
+  ));
+}
+.girl__fore--near {
+  transform: rotate(calc(
+    var(--g-walk) * (-10deg - 12deg * max(0, calc(-1 * var(--sn))))
+    + var(--g-wave) * (42deg + 18deg * var(--s2))
+    + var(--g-cheer) * 30deg
+  ));
+}
+.girl__arm--far {
+  transform: rotate(calc(
+    (1 - var(--g-umb)) * (-7deg + var(--g-walk) * -18deg * var(--sn) - var(--g-cheer) * (112deg + 10deg * var(--hop)))
+    + var(--g-umb) * -14deg
+  ));
+}
+/* -14deg and -164.6deg put the far hand at (155,168), where the umbrella shaft is drawn. */
+.girl__fore--far {
+  transform: rotate(calc(
+    (1 - var(--g-umb)) * (var(--g-walk) * (-10deg - 12deg * max(0, var(--sn))) - var(--g-cheer) * 46deg)
+    + var(--g-umb) * -164.6deg
+  ));
+}
+
+/* Monsoon: a slow, calm twirl and bob of the umbrella in the hand. */
+.girl__umbrella {
+  transform: rotate(calc(var(--g-idle) * 2.4deg * sin(calc(var(--g-ip) + 120deg)) + var(--g-walk) * 1.6deg * var(--s2)));
+}
+
+.girl__scarf-end {
+  transform: rotate(calc(
+    var(--g-idle) * 2.5deg * sin(calc(var(--g-ip) - 90deg))
+    + var(--g-walk) * (5deg + 4deg * sin(calc(var(--g-wp) * 2 - 80deg)))
+    + var(--g-cheer) * 10deg * var(--hop)
+  ));
+}
+
+/* Blinks at uneven intervals, with a double blink in the cycle. */
+.girl__eye { animation: girl-blink 6.3s infinite; }
+@keyframes girl-blink {
+  0%, 41%, 44.5%, 86%, 88.6%, 91%, 93.6%, 100% { transform: scaleY(1); }
+  42.6%, 87.3%, 92.3% { transform: scaleY(0.08); }
+}
+
+.girl__puff { opacity: 0; animation: girl-puff 3.6s ease-out infinite; }
+.girl__puff--1 { animation-delay: 0.25s; }
+.girl__puff--2 { animation-delay: 0.5s; }
+@keyframes girl-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  12% { opacity: 0.9; }
+  45% { opacity: 0; transform: translate(12px, -9px) scale(1.25); }
+  100% { opacity: 0; transform: translate(12px, -9px) scale(1.25); }
+}
+
+/* Outfit change: the new one fades in over the old, which then fades away. */
+.girl__fit--in { animation: girl-fit-in 0.5s ease both; }
+.girl__fit--out { animation: girl-fit-out 0.75s ease both; }
+@keyframes girl-fit-in { from { opacity: 0; } }
+@keyframes girl-fit-out { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+
+.girl.is-paused,
+.girl.is-paused * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .girl,
+  .girl * { animation: none !important; }
+  .girl__fit--out { display: none; }
+  .girl__puff--1 { opacity: 0.7; }
+}

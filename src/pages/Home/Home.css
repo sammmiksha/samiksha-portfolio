@@ -1,0 +1,48 @@
+.home { position: relative; min-height: max(100svh, 680px); overflow-x: clip; }
+
+/* The hero sets the height; its scene fills it exactly. */
+.home .home__scene { position: absolute; inset: 0; height: auto; min-height: 0; }
+
+.home__copy {
+  position: relative; z-index: 2; width: min(600px, 50vw);
+  padding-top: clamp(128px, 19svh, 210px); margin-left: clamp(20px, 7vw, 112px);
+}
+.home__copy h1 { font-size: clamp(2.7rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; }
+.home__subtitle { margin-top: 20px; font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+.home__support { margin-top: 10px; color: var(--ink-soft); }
+.home__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.home__actor {
+  position: absolute; bottom: var(--stand); left: 71%; width: clamp(200px, 19vw, 270px); margin-left: clamp(-135px, -9.5vw, -100px);
+}
+.home__girl { display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 40px; }
+.home__bubble { position: absolute; bottom: 100%; left: 50%; width: 304px; margin-bottom: 6px; transform: translateX(-50%); }
+.home__bubble .speech-bubble { --speech-tail-at: 47%; margin-inline: auto; }
+
+.home__scroll {
+  position: absolute; bottom: 14px; left: 50%; z-index: 2; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent); border-radius: 999px;
+  font-size: 0.9375rem; font-weight: 700; text-decoration: none;
+}
+.home__scroll svg { animation: home-nudge 2.2s ease-in-out infinite; }
+@keyframes home-nudge { 50% { transform: translateY(4px); } }
+
+@media (max-width: 899px) {
+  /* The copy flows; the padding is her space: standing line, height and bubble. */
+  .home { min-height: calc(100svh - 64px); padding-bottom: 372px; }
+  .home__copy { width: auto; margin: 0; padding: 88px 20px 0; }
+  .home__copy h1 { font-size: clamp(2.6rem, 11vw, 4rem); }
+  .home__subtitle { margin-top: 14px; }
+  .home__actions { gap: 10px; margin-top: 20px; }
+  .home__actions .btn { min-height: 46px; padding: 8px 17px; font-size: 0.9375rem; }
+  .home__actor { left: 50%; width: 132px; margin-left: -66px; }
+  .home__scroll { display: none; }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .home { padding-bottom: 540px; }
+  .home__copy { padding: 148px 48px 0; }
+  .home__subtitle { max-width: 30ch; font-size: 1.375rem; }
+  .home__actor { left: 68%; width: 230px; margin-left: -115px; }
+}

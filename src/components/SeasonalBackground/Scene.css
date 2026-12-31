@@ -1,0 +1,83 @@
+.scene {
+  /* --stand: where actors' feet touch the ground, measured from the bottom edge */
+  --stand: 56px;
+  --ground-h: 150px;
+  --land-h: 100%;
+  --hills-h: 100%;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow-x: clip;
+  /* Ridge fills run past the bottom edge; never let them show over the next block. */
+  clip-path: inset(-100vh 0 -1px);
+  isolation: isolate;
+}
+
+.scene--hero { --stand: 70px; --ground-h: 176px; --land-h: 46%; height: 100svh; min-height: 600px; }
+.scene--lane { --stand: 46px; --ground-h: 118px; --hills-h: 92%; height: clamp(300px, 26vw, 360px); }
+.scene--finale { --stand: 62px; --ground-h: 156px; --hills-h: 88%; height: 420px; }
+
+@media (max-width: 767px) {
+  .scene--hero { --stand: 54px; --ground-h: 150px; --land-h: 44%; min-height: 560px; }
+  .scene--lane { --stand: 40px; --ground-h: 104px; }
+  .scene--finale { --stand: 54px; --ground-h: 140px; height: 400px; }
+}
+
+.scene__land {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--land-h);
+  pointer-events: none;
+}
+
+/* Hills are cropped rather than squeezed on narrow screens. */
+.scene__hills {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 760px);
+  height: var(--hills-h);
+  transform: translateX(-50%);
+}
+
+.scene__ridges, .scene__ground {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.scene__ridges { inset: 0; height: 100%; }
+.scene__ground { bottom: -1px; height: calc(var(--ground-h) + 1px); }
+
+.scene__stop-back { stop-color: color-mix(in srgb, var(--hill-mid) 66%, var(--hill-far)); }
+.scene__stop-back-mist { stop-color: color-mix(in srgb, color-mix(in srgb, var(--hill-mid) 66%, var(--hill-far)) 58%, var(--sky-low)); }
+.scene__stop-front { stop-color: var(--hill-mid); }
+.scene__stop-front-mist { stop-color: color-mix(in srgb, var(--hill-mid) 78%, var(--sky-low)); }
+.scene__stop-ground-far { stop-color: color-mix(in srgb, var(--ground) 72%, var(--ground-deep)); }
+.scene__stop-ground { stop-color: var(--ground); }
+
+.scene__rim {
+  fill: none;
+  stroke: color-mix(in srgb, var(--hill-mid) 55%, white);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.scene__rim--back { stroke: color-mix(in srgb, var(--hill-far) 45%, white); stroke-width: 2; }
+.scene__rim--ground { stroke: color-mix(in srgb, var(--ground) 60%, white); stroke-width: 3; }
+
+.scene__layer { position: absolute; inset: 0; pointer-events: none; }
+
+.scene__actors { position: absolute; inset: 0; pointer-events: none; }
+.scene__actors > * { pointer-events: auto; }
+
+/* Soft mist where the land meets the page below, ending exactly on --meadow. */
+.scene__fade {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: calc(var(--stand) * 0.72 + 1px);
+  background: linear-gradient(to bottom, transparent, var(--meadow) 92%);
+  pointer-events: none;
+}
+
+.scene.is-paused *, .scene.is-paused *::before, .scene.is-paused *::after { animation-play-state: paused; }
